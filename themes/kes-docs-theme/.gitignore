@@ -1,0 +1,9 @@
+.hugo_build.lock
+.linkcheckignore
+*.tar.gz
+resources
+.vscode
+node_modules
+**/.DS_Store
+assets/dist
+public

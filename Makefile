@@ -1,13 +1,9 @@
 help:
 
-	@echo "Run 'make build' to build the docs, or make-stage to stage the docs."
+	@echo "Run 'make build' to build the docs into public/ (build-pages.sh)."
 
-.PHONY: help build stage
+.PHONY: help build
 
 build:
 
-	@echo "Building docs. Output goes to `public/`"
-	@hugo
-
-stage:
-	@(./stage.sh)
+	@./build-pages.sh public

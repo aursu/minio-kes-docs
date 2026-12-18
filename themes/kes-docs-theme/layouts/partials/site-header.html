@@ -1,0 +1,67 @@
+{{ $linkItem := "relative font-heading text-xs tracking-widest py-7 rm:py-2 font-medium uppercase rounded flex cursor-pointer items-start gap-1 text-heading transition-opacity rm:px-3" }}
+{{ $linkItemAlt := printf "%s %s" $linkItem "group rm:hover:bg-light-100 rm:dark:hover:bg-dark-200" }}
+{{ $link := "block rounded px-3 py-2 text-body hover:bg-light-100 dark:hover:bg-dark-200 rm:text-sm" }}
+{{ $linkFeature := "block rounded px-3 py-2 hover:bg-light-100 dark:hover:bg-dark-200 rm:py-1.5 hover:text-body" }}
+{{ $dropdownMenu := "nav-dropdown nrm:max-h-[calc(100vh_-_7rem)] grid-cols-4 gap-5 pointer-events-none left-0 top-full z-10 mb-5 w-full bg-white group-hover:pointer-events-auto group-hover:opacity-100 nrm:grid nrm:absolute nrm:opacity-0 dark:bg-dark-100" }}
+{{ $linkDescription := "mt-1 block leading-relaxed text-muted rm:hidden" }}
+{{ $linkTitle := "block nrm:font-medium rm:text-body" }}
+
+{{/* Caret and down arrow indicators for nav dropdowns */}}
+{{ define "nav-item-helpers" }}
+	<i
+		class="w-2 absolute inset-x-0 bottom-0 mx-auto inline-block size-0 border-x-[4px] border-b-[3px] border-x-transparent border-b-white opacity-0 group-hover:opacity-100 rm:hidden dark:border-b-dark-100"
+	></i>
+	<svg class="w-3 mt-0.5 rm:hidden" viewBox="0 0 16 16" fill="none">
+		<path d="M13 6L8 11L3 6H13Z" fill="currentColor"/>
+	</svg>
+{{ end }}
+
+{{/* Product feature title */}}
+{{ define "feature-title" }}
+	<div class="mx-3 my-2 border-b border-light-200 pb-3 font-bold leading-none text-black rm:mt-5 nrm:text-lg dark:border-dark-200 dark:text-heading">
+		{{ . }}
+	</div>
+{{ end }}
+
+{{/* Animated line on nav-link hover */}}
+{{ define "line" }}
+	<i class="absolute inset-x-0 -bottom-2 h-1 bg-black opacity-0 transition-all duration-300 group-hover:-bottom-1 group-hover:opacity-100 group-[&.active]:opacity-100 group-[&.active]:bottom-0 rm:hidden"></i>
+{{ end }}
+
+<header class="header relative z-10 flex-shrink-0 text-md" id="header">
+	<div class="mx-auto w-full px-5 nrm:max-w-container">
+		<div class="flex relative items-center min-h-[4.2rem]">
+			<a href="{{ .Site.Home.RelPermalink }}" class="flex-shrink-0 font-heading text-lg font-bold text-black dark:text-heading">aursu<span class="text-muted">/</span>minio-kes</a>
+
+			<nav class="ml-auto flex items-center gap-5 text-sm font-medium" aria-label="Site">
+				<a class="hover:text-theme-red max-sm:hidden" href="https://aursu.github.io/minio/">MinIO Docs</a>
+				<a class="hover:text-theme-red max-sm:hidden" href="https://aursu.github.io/">Notebook</a>
+				<a class="hover:text-theme-red max-sm:hidden" href="https://aursu.github.io/blog/">Blog</a>
+				<a class="hover:text-theme-red max-sm:hidden" href="https://aursu.github.io/downloads/">Downloads</a>
+				<a class="hover:text-theme-red" href="https://github.com/aursu/minio-kes" aria-label="GitHub">
+					<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+				</a>
+			</nav>
+
+			<div class="bottom-10 right-7 flex nrm:absolute">
+				{{/*  <button
+					type="button"
+					class="ml-2 grid h-8 w-8 place-content-center rounded border bg-white pt-px text-body hover:opacity-90 dark:border-slate-500 dark:bg-dark-0"
+					id="toggle-dark-mode"
+				></button>
+				<button
+					type="button"
+					class="ml-2 hidden h-8 w-8 place-content-center rounded border bg-white pt-px text-body hover:opacity-90 dark:border-slate-500 dark:bg-dark-0 xl:grid"
+					id="toggle-read-mode"
+				></button>  */}}
+			</div>
+		</div>
+		<h2 class="mb-2 font-heading font-bold text-black text-hero text-center max-lg:hidden py-8">Documentation</h2>
+
+		{{ partial "docs-menu" . }}
+
+		{{ partial "platform-menu" . }}
+
+		{{ partial "search" . }}
+	</div>
+</header>

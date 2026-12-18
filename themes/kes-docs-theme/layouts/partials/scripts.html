@@ -1,0 +1,29 @@
+<!-- 
+<script>
+	var isDmActive = JSON.parse(localStorage.getItem("dark-mode")) || false;
+	var isRmActive = JSON.parse(localStorage.getItem("read-mode")) || false;
+
+	document.documentElement.classList.toggle("read-mode", isRmActive);
+	document.documentElement.classList.toggle("dark", isDmActive);
+</script>
+-->
+{{ $script := resources.Get "/dist/app.js" }}
+
+<!-- 
+{{ if hugo.IsServer }}
+	{{ $script := $script | fingerprint }}
+	<script src="{{ $script.Permalink }}"></script>
+{{ else }}
+	
+{{ end }}
+-->
+
+{{ $script := $script | minify | fingerprint }}
+<script data-rel-url="{{ .Permalink }}"></script>
+<script src="{{ $script.Permalink }}"></script>
+
+{{- $searchConfigFile := printf "search/%s.config.json" .Language.Lang -}}
+{{- $searchConfig := resources.Get "search/config.json" | resources.ExecuteAsTemplate
+	$searchConfigFile . | resources.Minify
+-}}
+{{- $searchConfig.Publish -}}
