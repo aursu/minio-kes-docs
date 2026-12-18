@@ -21,7 +21,7 @@ The [aursu/minio-kes](https://github.com/aursu/minio-kes) fork continues it from
 MinIO Enterprise users should plan migration to AIStor KES for continued maintenance updates. 
 Please open a SUBNET issue for additional guidance.
 
-MinIO also provides the [AIStor Key Manager](docs.min.io/enterprise/aistor-key-manager) as a migration path.
+MinIO also provides [MinIO KMS](https://docs.min.io/kms/) (formerly AIStor Key Manager) as a migration path.
 
 This documentation is provided as a historical reference only.
 

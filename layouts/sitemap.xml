@@ -1,0 +1,19 @@
+{{- /*
+  Hugo 0.138.0's built-in sitemap template, with absolute page addresses.
+  baseURL is empty (see config.toml), so .Permalink is "/<path>/": a sitemap
+  needs full URLs, here params.publishURL + the page's path. The site has one
+  language, so the translation links of the built-in template are left out.
+*/ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {{ range where .Pages "Sitemap.Disable" "ne" true }}
+    {{- if .Permalink -}}
+  <url>
+    <loc>{{ strings.TrimSuffix "/" site.Params.publishURL }}{{ .RelPermalink }}</loc>{{ if not .Lastmod.IsZero }}
+    <lastmod>{{ safeHTML ( .Lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}{{ with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>{{ end }}
+  </url>
+    {{- end -}}
+  {{ end }}
+</urlset>
