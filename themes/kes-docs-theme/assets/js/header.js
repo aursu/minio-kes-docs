@@ -1,4 +1,3 @@
-import { setSidebarHeight } from "./sidebar";
 import { iconSprite } from "./utils";
 const ROOT = document.documentElement;
 const BODY = document.body;
@@ -70,9 +69,6 @@ export const header = () => {
 		ROOT.classList.toggle("read-mode", isReadModeActive);
 		rmIcon = isReadModeActive ? iconSprite("book-active", 17, 15) : iconSprite("book", 17, 15);
 		RM_ELEM.innerHTML = rmIcon;
-
-		// Set sidebar scroll height
-		setSidebarHeight();
 	};
 
 	if (RM_ELEM) {
@@ -92,9 +88,6 @@ export const header = () => {
 				ROOT.classList.remove("read-mode", !isReadModeActive);
 			}
 		}
-
-		// re-set sidebar scroll height
-		setSidebarHeight();
 	};
 
 	resize();

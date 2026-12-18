@@ -1,0 +1,169 @@
+// Material Design 3 navigation, as in the aursu/minio documentation
+// (aursu/docs, _drawer.scss): the navigation drawer (the left sidebar), the
+// modal drawer on narrow screens, and the table of contents that follows the
+// reading position. The sticky app bar and the offsets under it are Tailwind
+// classes in the templates (top-[var(--appbar-h)]); behaviour in js/md3.js.
+// The breakpoint is the theme's lg (1024px): its whole layout switches there.
+
+:root {
+	--appbar-h: 65px; // replaced with the measured height by md3.js
+}
+
+// ----------------------
+// Drawer items
+// ----------------------
+.drawer {
+	padding: 1.25rem 0.75rem 2rem 0;
+}
+
+.drawer__title {
+	padding: 0 1rem;
+}
+
+.drawer__heading {
+	margin: 1.5rem 0 0.4rem;
+	padding: 0 1rem;
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--md-on-surface-variant);
+
+	&.is-current {
+		color: var(--md-primary);
+	}
+}
+
+a.drawer__heading:hover {
+	color: var(--md-on-surface);
+}
+
+.drawer__item {
+	padding: 0.45rem 1rem;
+	border-radius: var(--radius-pill);
+	color: var(--md-on-surface-variant);
+	line-height: 1.35;
+	transition: background-color 150ms, color 150ms;
+
+	&:hover {
+		color: var(--md-on-surface);
+		background-color: var(--md-surface-container-high);
+	}
+
+	// An ancestor of the page being read.
+	&.is-ancestor {
+		color: var(--md-on-surface);
+		font-weight: 500;
+	}
+
+	// The page being read: the active indicator.
+	&.is-current {
+		color: var(--md-on-primary-container);
+		background-color: var(--md-primary-container);
+		font-weight: 500;
+	}
+}
+
+// Nested levels on a guide line.
+.drawer__nav ul ul {
+	margin: 0.125rem 0 0.125rem 1.25rem;
+	padding-left: 0.25rem;
+	border-left: 1px solid var(--md-outline-variant);
+}
+
+// ----------------------
+// Collapsed drawer (wide screens)
+// ----------------------
+@media (min-width: 1024px) {
+	:root.drawer-collapsed #sidebar {
+		display: none;
+	}
+}
+
+// ----------------------
+// Modal drawer (narrow screens)
+// ----------------------
+@media (max-width: 1023.98px) {
+	// html #sidebar lifts the rules over the theme's Tailwind "hidden".
+	html #sidebar {
+		display: block;
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 50;
+		height: 100vh;
+		width: unquote("min(20rem, 85vw)"); // libsass would evaluate min()
+		padding: 1rem 0.75rem 2rem;
+		background-color: var(--md-surface-container-low);
+		border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+		box-shadow: var(--md-elev-2);
+		transform: translateX(-105%);
+		visibility: hidden;
+		transition: transform 250ms cubic-bezier(0.2, 0, 0, 1), visibility 0s linear 250ms;
+		overflow-y: auto;
+	}
+
+	html.drawer-open #sidebar {
+		transform: none;
+		visibility: visible;
+		transition: transform 250ms cubic-bezier(0.2, 0, 0, 1), visibility 0s;
+	}
+
+	.drawer-scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 45;
+		background-color: rgba(0, 0, 0, 0.32);
+		animation: md3-scrim-in 200ms ease-out;
+	}
+}
+
+@keyframes md3-scrim-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+// ----------------------
+// Table of contents
+// ----------------------
+#toc a {
+	transition: color 150ms;
+
+	&.is-active {
+		color: var(--md-primary);
+		font-weight: 500;
+	}
+}
+
+// The indicator that slides along the guide line to the section being read.
+.toc-indicator {
+	position: absolute;
+	left: 1.125rem; // on the guide line (left-0.5 ml-4)
+	top: 0;
+	width: 2px;
+	border-radius: 1px;
+	background-color: var(--md-primary);
+	opacity: 0;
+	transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), height 200ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms;
+	pointer-events: none;
+}
+
+@media (max-width: 1023.98px) {
+	.toc-indicator {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.drawer__item,
+	#toc a,
+	.toc-indicator,
+	html #sidebar,
+	html.drawer-open #sidebar {
+		transition: none !important;
+	}
+
+	.drawer-scrim {
+		animation: none;
+	}
+}

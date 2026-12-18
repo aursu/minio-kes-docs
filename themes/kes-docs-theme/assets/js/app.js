@@ -1,7 +1,7 @@
 import { clipboard } from "./clipboard";
 import { header } from "./header";
 import { imagePreview } from "./imagePreview";
-import { themeToggle } from "./md3";
+import { appbarHeight, navigationDrawer, scrollSpy, themeToggle } from "./md3";
 import { siteSearch } from "./search";
 import { sidebar } from "./sidebar";
 import { toc } from "./toc";
@@ -24,5 +24,8 @@ imagePreview();
 // Clipboard
 clipboard();
 
-// Theme toggle (MD3)
+// MD3: theme toggle, app bar height, navigation drawer, "On This Page"
 themeToggle();
+appbarHeight();
+navigationDrawer();
+scrollSpy();

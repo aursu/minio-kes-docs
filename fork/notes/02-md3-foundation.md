@@ -47,7 +47,8 @@ as part of the same site as `/minio/`.
   theme toggle. The large "Documentation" title, the decorative
   background image (`bg.png`) and the empty docs and platform menu bars
   are gone. On narrow screens the search field takes a row of its own;
-  below 640px the label and the text links hide.
+  below 640px the label and the text links hide (from step 2 the label
+  hides below 1280px, note 03).
 - **Theme choice** (`head/theme.html`, `js/md3.js`): the toggle keeps the
   choice in `localStorage` under `docs-theme`, the key of the aursu/minio
   documentation; both are served from aursu.github.io, so one choice holds

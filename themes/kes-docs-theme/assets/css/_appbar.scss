@@ -232,6 +232,14 @@
     }
 }
 
+// Below 1280px the label gives its room to the search field (this bar has
+// one link more than the aursu/minio documentation's: MinIO Docs).
+@media (max-width: 1279.98px) {
+    .appbar__section {
+        display: none;
+    }
+}
+
 // Narrow screens: the search field takes a row of its own.
 @media (max-width: 960px) {
     .appbar__row {
