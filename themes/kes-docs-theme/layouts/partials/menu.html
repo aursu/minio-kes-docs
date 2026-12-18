@@ -1,0 +1,108 @@
+<aside
+	class="scrollbar fixed left-0 top-0 z-[30] hidden min-h-full w-72 flex-shrink-0 overflow-auto dark:bg-dark-100 lg:sticky lg:z-0 lg:block lg:min-h-0"
+	id="sidebar"
+>
+	<nav class="text-sm">
+		<div class="-mr-3 -mt-3 flex justify-end lg:hidden">
+			<button id="sidebar-close" class="grid h-6 w-6 place-content-center rounded text-muted hover:bg-light-300 dark:hover:bg-dark-200">
+				<svg class="h-2 w-2">
+					<use xlink:href="/img/svg-sprite.svg#close"></use>
+				</svg>
+			</button>
+		</div>
+
+		<h2 class="mb-6 text-md font-bold text-heading">
+			<a class="hover:opacity-75" href="{{ .Site.Params.homeLink }}">{{ i18n "nav_title" }}</a>
+		</h2>
+
+		{{ $current := . }}
+		{{ template "tree-nav" dict "sect" .Site.Home.Sections "current" $current }}
+
+		{{ define "tree-nav" }}
+			{{ $current := .current }}
+			<ul>
+				{{ $sortBy := (default "title" .current.Site.Params.GeekdocFileTreeSortBy | lower) }}
+				{{ range .sect.GroupBy "Weight" }}
+					{{ $rangeBy := .ByTitle }}
+
+					{{ if eq $sortBy "title" }}
+						{{ $rangeBy = .ByTitle }}
+					{{ else if eq $sortBy "linktitle" }}
+						{{ $rangeBy = .ByLinkTitle }}
+					{{ else if eq $sortBy "date" }}
+						{{ $rangeBy = .ByDate }}
+					{{ else if eq $sortBy "publishdate" }}
+						{{ $rangeBy = .ByPublishDate }}
+					{{ else if eq $sortBy "expirydate" }}
+						{{ $rangeBy = .ByExpiryDate }}
+					{{ else if eq $sortBy "lastmod" }}
+						{{ $rangeBy = .ByLastmod }}
+					{{ else if eq $sortBy "title_reverse" }}
+						{{ $rangeBy = .ByTitle.Reverse }}
+					{{ else if eq $sortBy "linktitle_reverse" }}
+						{{ $rangeBy = .ByLinkTitle.Reverse }}
+					{{ else if eq $sortBy "date_reverse" }}
+						{{ $rangeBy = .ByDate.Reverse }}
+					{{ else if eq $sortBy "publishdate_reverse" }}
+						{{ $rangeBy = .ByPublishDate.Reverse }}
+					{{ else if eq $sortBy "expirydate_reverse" }}
+						{{ $rangeBy = .ByExpiryDate.Reverse }}
+					{{ else if eq $sortBy "lastmod_reverse" }}
+						{{ $rangeBy = .ByLastmod.Reverse }}
+					{{ end }}
+
+					{{ range $rangeBy }}
+						{{ if not .Params.navHidden }}
+							{{ $numberOfPages := (add (len .Pages) (len .Sections)) }}
+							{{ $isParent := and (ne $numberOfPages 0) (not .Params.GeekdocFlatSection) }}
+							{{ $isCurrent := eq $current . }}
+							{{ $isAncestor := .IsAncestor $current }}
+							{{ $id := substr (sha1 .Permalink) 0 8 }}
+							{{ $headingClass := "mb-2 mt-6 block border-b border-light-400 pb-1 font-medium dark:border-dark-300 [&+span>ul]:!ml-0" }}
+							<li>
+								{{ if or .Content }}
+									{{ if .Params.Heading }}
+										<a
+											class="{{ $headingClass }} {{- if eq $current . }}
+												text-theme-red dark:text-heading font-medium
+											{{ else }}
+												text-heading hover:opacity-75
+											{{- end }}"
+											href="{{ .RelPermalink }}"
+										>
+											{{ partial "utils/title" . }}
+										</a>
+									{{ else }}
+										<a
+											href="{{ .RelPermalink }}"
+											class="{{- if eq $current . }}
+												text-theme-red dark:text-heading font-medium
+											{{ else }}
+												text-muted hover:text-black dark:hover:text-body
+											{{- end }} block py-1.5"
+										>
+											{{ partial "utils/title" . }}
+										</a>
+									{{ end }}
+								{{ else }}
+									<span class="{{ $headingClass }}">
+										{{ partial "utils/title" . }}
+									</span>
+								{{ end }}
+								{{ if $isParent }}
+									<span
+										class="{{ if $isAncestor }}
+											[&>ul]:ml-3 [&>ul]:!block
+										{{ end }} [&>ul_ul]:hidden [&_.text-theme-red+span>ul]:ml-3 [&_.text-theme-red+span>ul]:block"
+									>
+										{{ template "tree-nav" dict "sect" .Pages "current" $current }}
+									</span>
+								{{ end }}
+							</li>
+						{{ end }}
+					{{ end }}
+				{{ end }}
+			</ul>
+		{{ end }}
+	</nav>
+</aside>
