@@ -32,3 +32,4 @@ its Pages workflow builds this repository into `/minio/kes/`.
 | 01 | [published at aursu.github.io/minio/kes: theme in the repository, fork header and footer, build](notes/01-publishing.md) |
 | 02 | [Material Design 3, step 1: tokens, fonts, top app bar](notes/02-md3-foundation.md) |
 | 03 | [Material Design 3, step 2: navigation drawer, sticky app bar, "On This Page"](notes/03-md3-navigation.md) |
+| 04 | [Material Design 3, step 3: admonitions, tables, code blocks and copy, tabs, FAB, ripple](notes/04-md3-components.md) |

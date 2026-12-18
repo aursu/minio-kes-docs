@@ -215,3 +215,130 @@ export const scrollSpy = () => {
 	window.addEventListener("resize", schedule);
 	update();
 };
+
+const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// -----------------------------------------------
+// Snackbar: a short confirmation at the bottom of the screen (a copy from a
+// code block, js/clipboard.js).
+// -----------------------------------------------
+let snackbar = null;
+let snackbarTimer = null;
+
+export const showSnackbar = (text) => {
+	if (!snackbar) {
+		snackbar = document.createElement("div");
+		snackbar.className = "md3-snackbar";
+		snackbar.setAttribute("role", "status");
+		snackbar.setAttribute("aria-live", "polite");
+		document.body.appendChild(snackbar);
+	}
+	snackbar.textContent = text;
+	// Restart the entry transition when a second copy follows quickly.
+	snackbar.classList.remove("is-visible");
+	void snackbar.offsetWidth;
+	snackbar.classList.add("is-visible");
+	clearTimeout(snackbarTimer);
+	snackbarTimer = setTimeout(() => snackbar.classList.remove("is-visible"), 2500);
+};
+
+// -----------------------------------------------
+// Back-to-top FAB: appears after the first screen, scrolls to the top
+// (smoothly unless reduced motion) and moves focus to the brand.
+// -----------------------------------------------
+export const backToTop = () => {
+	const fab = document.createElement("button");
+	fab.type = "button";
+	fab.className = "md3-fab";
+	fab.setAttribute("aria-label", "Back to top");
+	fab.title = "Back to top";
+	fab.tabIndex = -1;
+	document.body.appendChild(fab);
+
+	let visible = false;
+	const update = () => {
+		const show = window.scrollY > window.innerHeight;
+		if (show !== visible) {
+			visible = show;
+			fab.classList.toggle("is-visible", show);
+			fab.tabIndex = show ? 0 : -1;
+		}
+	};
+
+	let queued = false;
+	window.addEventListener(
+		"scroll",
+		() => {
+			if (queued) return;
+			queued = true;
+			window.requestAnimationFrame(() => {
+				queued = false;
+				update();
+			});
+		},
+		{ passive: true }
+	);
+
+	fab.addEventListener("click", () => {
+		window.scrollTo({ top: 0, behavior: REDUCE_MOTION.matches ? "auto" : "smooth" });
+		const brand = document.querySelector(".appbar__brand");
+		if (brand) brand.focus({ preventScroll: true });
+	});
+
+	update();
+};
+
+// -----------------------------------------------
+// Ripple from the press point on the app bar's buttons and links, the
+// drawer's items, tabs, the copy button and the FAB; primary button only,
+// none under reduced motion.
+// -----------------------------------------------
+const RIPPLE_HOSTS = ".appbar__icon, .appbar__link, .drawer__item, .md3-tabset > label, button.copy-btn, .md3-fab";
+
+export const ripples = () => {
+	document.addEventListener("pointerdown", (e) => {
+		if (e.button !== 0 || REDUCE_MOTION.matches) return;
+		const host = e.target.closest && e.target.closest(RIPPLE_HOSTS);
+		if (!host) return;
+		host.classList.add("md3-ripple-host");
+		const box = host.getBoundingClientRect();
+		const size = Math.max(box.width, box.height) * 2;
+		const ripple = document.createElement("span");
+		ripple.className = "md3-ripple";
+		ripple.style.width = ripple.style.height = size + "px";
+		ripple.style.left = e.clientX - box.left - size / 2 + "px";
+		ripple.style.top = e.clientY - box.top - size / 2 + "px";
+		host.appendChild(ripple);
+		ripple.addEventListener("animationend", () => ripple.remove());
+	});
+};
+
+// -----------------------------------------------
+// Tabs: an indicator that slides to the selected tab
+// (shortcodes/tabs.html). Without it, an underline marks the tab.
+// -----------------------------------------------
+export const tabIndicators = () => {
+	document.querySelectorAll(".md3-tabset").forEach((set) => {
+		const indicator = document.createElement("span");
+		indicator.className = "md3-tab-indicator";
+		indicator.setAttribute("aria-hidden", "true");
+		set.appendChild(indicator);
+		set.classList.add("has-indicator");
+
+		const move = () => {
+			const input = set.querySelector(":scope > input:checked");
+			const label = input && input.nextElementSibling;
+			if (!label || set.offsetParent === null) return;
+			indicator.style.width = label.offsetWidth + "px";
+			indicator.style.transform = "translate(" + label.offsetLeft + "px, " + (label.offsetTop + label.offsetHeight - 3) + "px)";
+		};
+
+		set.addEventListener("change", move);
+		window.addEventListener("resize", move);
+		// A tab set inside another tab's content has no size until shown.
+		document.addEventListener("change", (e) => {
+			if (e.target.closest(".md3-tabset") !== set) setTimeout(move, 0);
+		});
+		move();
+	});
+};

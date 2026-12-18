@@ -1,0 +1,423 @@
+// Material Design 3 page components, as in the aursu/minio documentation
+// (aursu/docs, _components.scss): admonitions, tables, code blocks and the
+// copy button, tabs, the snackbar, the back-to-top FAB and the ripple.
+// Imported last, over the theme's own rules and the typography plugin.
+// Behaviour (snackbar, FAB, ripple, tab indicator) in js/md3.js.
+
+$md3-ease: cubic-bezier(0.2, 0, 0, 1);
+
+@mixin md3-icon($icon, $size: 20px) {
+	content: "";
+	display: inline-block;
+	flex-shrink: 0;
+	width: $size;
+	height: $size;
+	background-color: currentColor;
+	-webkit-mask: $icon center / contain no-repeat;
+	mask: $icon center / contain no-repeat;
+}
+
+// ----------------------
+// Admonitions (shortcodes/admonition.html): tonal cards with an icon.
+// note and tip on the primary role, important on the tertiary role,
+// caution and warning on the error role, as aursu/docs maps them.
+// ----------------------
+.admonition {
+	--adm-bg: var(--md-primary-container);
+	--adm-color: var(--md-on-primary-container);
+	border-radius: var(--radius-md);
+	padding: 1rem 1.25rem;
+	background-color: var(--adm-bg);
+	color: var(--adm-color);
+	line-height: 1.6;
+
+	&--important {
+		--adm-bg: var(--md-tertiary-container);
+		--adm-color: var(--md-on-tertiary-container);
+	}
+
+	&--caution,
+	&--warning {
+		--adm-bg: var(--md-error-container);
+		--adm-color: var(--md-on-error-container);
+	}
+
+	.admonition-title {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 0.4rem;
+		font-weight: 500;
+
+		&::before {
+			@include md3-icon($md3-icon-info);
+		}
+	}
+
+	&--important .admonition-title::before {
+		-webkit-mask-image: $md3-icon-error;
+		mask-image: $md3-icon-error;
+	}
+
+	&--caution .admonition-title::before,
+	&--warning .admonition-title::before {
+		-webkit-mask-image: $md3-icon-warning;
+		mask-image: $md3-icon-warning;
+	}
+
+	.admonition-body {
+		& > :first-child {
+			margin-top: 0;
+		}
+
+		& > :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	// Text, links and code in the card's colour.
+	p,
+	li,
+	strong,
+	li::marker {
+		color: inherit;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+
+		&:hover {
+			color: inherit;
+		}
+	}
+
+	code {
+		color: inherit;
+		background-color: rgba(127, 127, 127, 0.16);
+		border-color: transparent;
+	}
+
+	pre {
+		background-color: var(--md-surface-container-low);
+		color: var(--md-on-surface);
+
+		code {
+			background-color: transparent;
+		}
+	}
+}
+
+// ----------------------
+// Tables (_markup/render-table.html wraps each in .table-responsive):
+// MD3 data table on a card, rows divided, scrolled on narrow screens
+// ----------------------
+.table-responsive {
+	margin: 1.5em 0;
+	border: 1px solid var(--md-outline-variant);
+	border-radius: var(--radius-md);
+	background-color: var(--md-surface-container-low);
+	overflow-x: auto;
+
+	table {
+		width: 100%;
+		margin: 0;
+		border-collapse: collapse;
+		border-style: hidden; // the card's border is the table's outer edge
+	}
+
+	// Inline code breaks anywhere in the theme (word-break: break-all); in a
+	// table that splits literals letter by letter. Columns grow to fit
+	// their words instead, and the card scrolls.
+	td,
+	th {
+		padding: 0.6rem 0.9rem;
+		word-break: normal;
+		overflow-wrap: normal;
+		border-width: 0 0 1px;
+		border-style: solid;
+		border-color: var(--md-outline-variant);
+		vertical-align: top;
+
+		code {
+			word-break: normal;
+		}
+	}
+
+	th {
+		color: var(--md-on-surface-variant);
+		background-color: var(--md-surface-container);
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		text-align: left;
+	}
+
+	tbody tr {
+		transition: background-color 150ms;
+
+		&:hover {
+			background-color: var(--md-surface-container);
+		}
+	}
+}
+
+@media (max-width: 640px) {
+	.table-responsive table {
+		min-width: 36rem;
+	}
+}
+
+// ----------------------
+// Code blocks and the copy button (js/clipboard.js)
+// ----------------------
+div.highlight {
+	position: relative;
+	margin: 1.25em 0;
+	border: 1px solid var(--md-outline-variant);
+	border-radius: var(--radius-md);
+
+	pre {
+		margin: 0;
+		border-radius: var(--radius-md);
+	}
+}
+
+button.copy-btn {
+	position: absolute;
+	top: 0.5rem;
+	right: 0.5rem;
+	z-index: 1;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius-pill);
+	color: var(--md-on-surface-variant);
+	background-color: var(--md-surface-container-high);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 150ms, color 150ms, background-color 150ms;
+	overflow: hidden;
+
+	&::before {
+		@include md3-icon($md3-icon-content-copy, 18px);
+	}
+
+	&:hover {
+		color: var(--md-on-surface);
+	}
+
+	&.success {
+		opacity: 1;
+		color: var(--md-on-primary-container);
+		background-color: var(--md-primary-container);
+
+		&::before {
+			-webkit-mask-image: $md3-icon-check;
+			mask-image: $md3-icon-check;
+		}
+	}
+}
+
+// Over the vendor's ".highlight.copy:hover .copy-btn { opacity: .5 }".
+div.highlight.copy:hover button.copy-btn,
+div.highlight.copy button.copy-btn:focus-visible {
+	opacity: 1;
+}
+
+// Touch screens have no hover: keep the button visible.
+@media (hover: none) {
+	div.highlight.copy button.copy-btn {
+		opacity: 1;
+	}
+}
+
+// ----------------------
+// Tabs (shortcodes/tabs.html): MD3 primary tabs with a sliding indicator
+// ----------------------
+.md3-tabset {
+	position: relative;
+
+	& > label {
+		position: relative;
+		overflow: hidden;
+		margin-right: 0.25rem;
+		padding: 0.65rem 1rem;
+		border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+		color: var(--md-on-surface-variant);
+		font-weight: 500;
+		line-height: 1.25;
+		cursor: pointer;
+		transition: color 150ms, background-color 150ms;
+
+		&:hover {
+			color: var(--md-on-surface);
+			background-color: var(--md-surface-container);
+		}
+	}
+
+	& > input:checked + label {
+		color: var(--md-primary);
+	}
+
+	// The radio inputs are visually hidden, not removed: keyboard focus
+	// shows on the label.
+	& > input:focus-visible + label {
+		outline: 2px solid var(--md-primary);
+		outline-offset: -2px;
+	}
+
+	// Without the script, an underline marks the selected tab.
+	&:not(.has-indicator) > input:checked + label {
+		box-shadow: inset 0 -3px 0 var(--md-primary);
+	}
+
+	& > .md3-tab-panel {
+		border-top: 1px solid var(--md-outline-variant);
+		animation: md3-fade-in 200ms $md3-ease;
+	}
+}
+
+.md3-tab-indicator {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 3px;
+	border-radius: 3px 3px 0 0;
+	background-color: var(--md-primary);
+	pointer-events: none;
+	z-index: 2;
+	transition: transform 250ms $md3-ease, width 250ms $md3-ease;
+}
+
+@keyframes md3-fade-in {
+	from { opacity: 0; transform: translateY(4px); }
+	to { opacity: 1; transform: none; }
+}
+
+// ----------------------
+// Snackbar
+// ----------------------
+.md3-snackbar {
+	position: fixed;
+	left: 50%;
+	bottom: 1.5rem;
+	z-index: 100;
+	min-width: 12rem;
+	max-width: calc(100vw - 2rem);
+	padding: 0.85rem 1.25rem;
+	border-radius: var(--radius-sm);
+	background-color: var(--md-inverse-surface);
+	color: var(--md-inverse-on-surface);
+	box-shadow: var(--md-elev-2);
+	font-size: 0.875rem;
+	opacity: 0;
+	transform: translate(-50%, 1rem);
+	transition: opacity 150ms, transform 250ms $md3-ease;
+	pointer-events: none;
+
+	&.is-visible {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+}
+
+// ----------------------
+// Back-to-top FAB
+// ----------------------
+.md3-fab {
+	position: fixed;
+	right: 1.5rem;
+	bottom: 1.5rem;
+	z-index: 35; // under the app bar (40) and the modal drawer (50)
+	width: 56px;
+	height: 56px;
+	border: 0;
+	padding: 0;
+	border-radius: var(--radius-lg);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--md-primary-container);
+	color: var(--md-on-primary-container);
+	box-shadow: var(--md-elev-2);
+	cursor: pointer;
+	overflow: hidden;
+	opacity: 0;
+	transform: scale(0.6);
+	visibility: hidden;
+	transition: opacity 150ms, transform 200ms $md3-ease, visibility 0s linear 200ms, box-shadow 150ms;
+
+	&::before {
+		@include md3-icon($md3-icon-arrow-upward, 24px);
+	}
+
+	&.is-visible {
+		opacity: 1;
+		transform: none;
+		visibility: visible;
+		transition: opacity 150ms, transform 200ms $md3-ease, visibility 0s, box-shadow 150ms;
+	}
+
+	&:hover {
+		box-shadow: var(--md-elev-3);
+	}
+}
+
+@media (max-width: 640px) {
+	.md3-fab {
+		right: 1rem;
+		bottom: 1rem;
+		width: 48px;
+		height: 48px;
+		border-radius: var(--radius-md);
+	}
+}
+
+// ----------------------
+// Ripple
+// ----------------------
+// Zero specificity: an element's own position (the FAB is fixed, the copy
+// button absolute) always wins; others become the ripple's containing box.
+:where(.md3-ripple-host) {
+	position: relative;
+	overflow: hidden;
+}
+
+.md3-ripple {
+	position: absolute;
+	border-radius: 50%;
+	background-color: currentColor;
+	opacity: 0.16;
+	transform: scale(0);
+	pointer-events: none;
+	animation: md3-ripple 450ms $md3-ease forwards;
+}
+
+@keyframes md3-ripple {
+	to { transform: scale(1); opacity: 0; }
+}
+
+// ----------------------
+// Reduced motion
+// ----------------------
+@media (prefers-reduced-motion: reduce) {
+	.md3-tabset > .md3-tab-panel,
+	.md3-ripple {
+		animation: none;
+	}
+
+	.md3-tab-indicator,
+	.md3-snackbar,
+	.md3-fab,
+	.md3-fab.is-visible,
+	button.copy-btn,
+	.md3-tabset > label,
+	.table-responsive tbody tr {
+		transition: none;
+	}
+}
