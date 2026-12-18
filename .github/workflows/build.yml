@@ -1,0 +1,41 @@
+name: Build
+
+# Builds the documentation the way https://aursu.github.io/minio/kes/ is built
+# (install-hugo.sh, build-pages.sh). Publishing is done by aursu/aursu.github.io.
+
+on:
+  pull_request:
+  push:
+    branches: [fork]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0  # page dates come from git
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24.22.3'
+
+      - name: Hugo
+        run: |
+          ./install-hugo.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
+
+      - name: Build
+        run: ./build-pages.sh "$RUNNER_TEMP/site/minio/kes"
+
+      # The site is served under /minio/kes/: a link to "/..." would leave it.
+      - name: No links to the site root
+        run: |
+          if grep -rnoE '(href|src)="/[^/"][^"]*"' --include='*.html' "$RUNNER_TEMP/site"; then
+            echo "::error::links to the site root (see above)"
+            exit 1
+          fi

@@ -1,3 +1,10 @@
+> **aursu/minio-kes-docs** is the documentation of
+> [aursu/minio-kes](https://github.com/aursu/minio-kes), a maintained fork of
+> MinIO's archived KES, published at <https://aursu.github.io/minio/kes/>.
+> The branch `fork` holds the fork's changes (`fork/README.md`); `main` is
+> upstream's `main`, unchanged. Build it with `./install-hugo.sh DIR` and
+> `./build-pages.sh OUTPUT_DIR`.
+
 # MinIO's Key Encryption Service (KES) Documentation
 
 The KES docs use [Hugo](https://www.gohogo.io) to generate static HTML pages.
@@ -5,7 +12,6 @@ The KES docs use [Hugo](https://www.gohogo.io) to generate static HTML pages.
 - [MinIO's Key Encryption Service (KES) Documentation](#minios-key-encryption-service-kes-documentation)
   - [Prerequisites](#prerequisites)
   - [Initial Setup](#initial-setup)
-  - [Update Theme from Upstream Repository](#update-theme-from-upstream-repository)
   - [Build Preview](#build-preview)
   - [Build for production](#build-for-production)
   - [Style](#style)
@@ -29,34 +35,18 @@ The KES docs use [Hugo](https://www.gohogo.io) to generate static HTML pages.
 ## Initial Setup
 
 1. Clone this repository
-2. cd to the directory (`cd kes-docs`)
-3. Initialize the theme directory submodule
+2. cd to the directory (`cd minio-kes-docs`)
+3. Build the theme assets:
 
    ```
-   git submodule update --init --recursive
+   cd themes/kes-docs-theme
+   npm ci
+   npm run build
+   cd ../../
    ```
 
-4. `cd themes/kes-docs-theme`
-5. `npm install`
-6. `npm run build`
-7. `cd ../../`
-
-## Update Theme from Upstream Repository
-
-The theme we use in the docs is hosted and maintained in a separate, private repository.
-We use a the git submodule functionality to include it here.
-After updating the theme, re-install node packages and then re-build the theme assets.
-
-To pull new updates to the theme from the upstream repository, run the following:
-
-```
-git submodule update --recursive --remote
-cd themes/kes-docs-theme
-npm install
-npm run build
-```
-
-**Note:** You must have access to the remote theme repository, which is a private MinIO repository.
+The theme is part of this repository (`themes/kes-docs-theme`), taken from
+MinIO's `kes-docs-theme` at commit `1eb9c4b`; change it here.
 
 ## Build Preview
 
@@ -72,15 +62,9 @@ You can launch a live preview of the site as you work.
 
 ## Build for production
 
-To build the site for production or to upload to the staging server:
-
-1. Run
-
-   ```shell
-   hugo
-   ```
-
-2. Contents go to the `/public` directory in the repo folder.
+Run `./build-pages.sh OUTPUT_DIR` (or `make build`, into `public/`): it builds
+the theme assets from their `package-lock.json` and runs Hugo, as the
+published site is built.
 
 ## Style
 
