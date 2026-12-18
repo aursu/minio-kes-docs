@@ -1,0 +1,44 @@
+// Syntax highlighting in both schemes (the aursu/docs colours), over
+// vendors/_highlightjs.scss, which is imported before this file: Hugo's
+// Chroma writes the Pygments class names. Comments, keywords, names,
+// strings, numbers, operators, prompts and diffs.
+// :root raises the rules above the vendor's ':root:not(.dark) .chroma .x'.
+:root .highlight .chroma {
+    .c, .c1, .cm, .cp, .cs, .ch, .cpf { color: #6a737d; font-style: italic; }
+    .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow { color: #a3174a; font-style: normal; font-weight: 400; }
+    .nb, .bp, .nc, .nn, .no, .ne { color: #1b5fa8; font-weight: 400; }
+    .nf, .fm, .nd { color: #7a3eb1; font-weight: 400; }
+    .na, .nt, .nv, .vc, .vg, .vi { color: #116329; }
+    .s, .s1, .s2, .sa, .sb, .sc, .sd, .sh, .sx, .sr, .ss, .dl { color: #0a5c7a; }
+    .se, .si { color: #8a4b00; }
+    .m, .mb, .mf, .mh, .mi, .il, .mo { color: #8a4b00; }
+    .o { color: var(--md-on-surface-variant); font-weight: 400; }
+    .gp { color: var(--md-on-surface-variant); user-select: none; }
+    .gd { color: #8c1d18; background-color: transparent; }
+    .gi { color: #116329; background-color: transparent; }
+    .err { color: inherit; border: 0; }
+}
+
+@mixin md3-dark-highlight {
+    .highlight .chroma {
+        .c, .c1, .cm, .cp, .cs, .ch, .cpf { color: #8b949e; }
+        .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow { color: #ff8fb1; }
+        .nb, .bp, .nc, .nn, .no, .ne { color: #8cc4ff; }
+        .nf, .fm, .nd { color: #d2a8ff; }
+        .na, .nt, .nv, .vc, .vg, .vi { color: #7ee2a8; }
+        .s, .s1, .s2, .sa, .sb, .sc, .sd, .sh, .sx, .sr, .ss, .dl { color: #9bd6f0; }
+        .se, .si, .m, .mb, .mf, .mh, .mi, .il, .mo { color: #f2c27a; }
+        .gd { color: #ffb4ab; }
+        .gi { color: #7ee2a8; }
+    }
+}
+
+:root.dark-mode {
+    @include md3-dark-highlight;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.light-mode) {
+        @include md3-dark-highlight;
+    }
+}

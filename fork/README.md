@@ -30,3 +30,4 @@ its Pages workflow builds this repository into `/minio/kes/`.
 | # | Change |
 |---|--------|
 | 01 | [published at aursu.github.io/minio/kes: theme in the repository, fork header and footer, build](notes/01-publishing.md) |
+| 02 | [Material Design 3, step 1: tokens, fonts, top app bar](notes/02-md3-foundation.md) |

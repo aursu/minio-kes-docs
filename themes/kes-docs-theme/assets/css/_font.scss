@@ -1,81 +1,53 @@
-$font-base-path: "../fonts";
+// Roboto and Roboto Mono, self-hosted static faces (Apache-2.0, from
+// @fontsource/roboto and @fontsource/roboto-mono 5.2.5, the files
+// aursu.github.io uses). Only these weights exist: use 400, 500 and 700.
 
 @font-face {
-	font-family: "Inter";
-	src: url("#{$font-base-path}/inter/Inter-Regular.woff2") format("woff2");
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
+    font-family: 'Roboto';
+    src: url(../fonts/roboto/roboto-400.woff2) format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
 }
-
 @font-face {
-	font-family: "Inter";
-	src: url("#{$font-base-path}/inter/Inter-Medium.woff2") format("woff2");
-	font-weight: 500;
-	font-style: normal;
-	font-display: swap;
+    font-family: 'Roboto';
+    src: url(../fonts/roboto/roboto-400-italic.woff2) format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
 }
-
 @font-face {
-	font-family: "Inter";
-	src: url("#{$font-base-path}/inter/Inter-Bold.woff2") format("woff2");
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
+    font-family: 'Roboto';
+    src: url(../fonts/roboto/roboto-500.woff2) format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
 }
-
 @font-face {
-	font-family: Geist;
-	src: url(#{$font-base-path}/geist/Geist-Bold.woff2) format("woff2");
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
+    font-family: 'Roboto';
+    src: url(../fonts/roboto/roboto-700.woff2) format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
 }
-
 @font-face {
-	font-family: Geist;
-	src: url(#{$font-base-path}/geist/Geist-Regular.woff2) format("woff2");
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
+    font-family: 'Roboto Mono';
+    src: url(../fonts/roboto/roboto-mono-400.woff2) format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
 }
-
 @font-face {
-	font-family: Geist;
-	src: url(#{$font-base-path}/geist/Geist-Medium.woff2) format("woff2");
-	font-weight: 500;
-	font-style: normal;
-	font-display: swap;
+    font-family: 'Roboto Mono';
+    src: url(../fonts/roboto/roboto-mono-400-italic.woff2) format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
 }
-
 @font-face {
-	font-family: Geist Mono;
-	src: url(#{$font-base-path}/geist-mono/GeistMono-Regular.woff2) format("woff2");
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: Satoshi;
-	src: url(#{$font-base-path}/satoshi/Satoshi-Bold.woff2) format("woff2");
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: Satoshi;
-	src: url(#{$font-base-path}/satoshi/Satoshi-Regular.woff2) format("woff2");
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: Satoshi;
-	src: url(#{$font-base-path}/satoshi/Satoshi-Medium.woff2) format("woff2");
-	font-weight: 500;
-	font-style: normal;
-	font-display: swap;
+    font-family: 'Roboto Mono';
+    src: url(../fonts/roboto/roboto-mono-700.woff2) format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
 }

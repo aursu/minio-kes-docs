@@ -1,0 +1,11 @@
+<!-- The reader's theme choice, before the page renders (no flash of the
+     other scheme). Without a choice the system preference applies. The key
+     is the aursu/minio documentation's: one choice for the whole site. -->
+<script>
+	try {
+		var docsTheme = localStorage.getItem("docs-theme");
+		if (docsTheme === "dark" || docsTheme === "light") {
+			document.documentElement.classList.add(docsTheme + "-mode");
+		}
+	} catch (e) {}
+</script>

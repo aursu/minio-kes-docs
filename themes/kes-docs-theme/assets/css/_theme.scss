@@ -1,18 +1,17 @@
-// CSS custom properties for dark/light themes.
-// Each property contains 2 values: first is for light theme, second is for dark theme.
-// These values used as arbitary in Tailwind utility classes.
-$theme-properties: (
+// The theme's colour roles, used as arbitrary values by the Tailwind
+// utilities (tailwind.config.js) and the typography plugin. Upstream kept a
+// light and a dark value per role and switched on html.dark, which nothing
+// set; each role now points at an MD3 token (_md3.scss), which follows the
+// reader's scheme.
+:root {
 	// Text
-	--link-color: #1B4BE1 #85b3ee,
-	--text-color: rgba(0, 0, 0, 0.88) #a2adc0,
-	--text-muted-color: rgba(0, 0, 0, 0.65) #697995,
-	--headings-color: #000000 #e3eeef,
+	--link-color: var(--md-primary);
+	--text-color: var(--md-on-surface);
+	--text-muted-color: var(--md-on-surface-variant);
+	--headings-color: var(--md-on-surface);
 	// Scrollbar
-	--scrollbar-bg: #dedede #2e394a,
-	--scrollbar-hover-bg: #c6c6c6 lighten(#2e394a, 5%),
+	--scrollbar-bg: var(--md-outline);
+	--scrollbar-hover-bg: var(--md-on-surface-variant);
 	// Typography
-	--pre-bg: #FCFCFF #273140
-);
-
-// Activate dark/light themes
-@include theme-switch($theme-properties);
+	--pre-bg: var(--md-surface-container);
+}
