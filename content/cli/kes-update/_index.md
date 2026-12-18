@@ -10,6 +10,9 @@ tableOfContents: true
 
 Update the KES binary to a different version.
 
+The binaries come from the [aursu/minio-kes releases](https://github.com/aursu/minio-kes/releases).
+KES verifies each download with the fork's minisign release key unless you pass another key with `--minisign-key`.
+
 ## Syntax
 
 ```sh
@@ -33,12 +36,6 @@ Valid architectures:
 
 - `amd64`
 - `arm64`
-- `ppc64le`
- 
-  Valid only for the Linux operating system.
-- `s390x`
- 
-  Valid only for the Linux operating system.
 
 ### `--downgrade, -d`
 
@@ -58,11 +55,7 @@ Download the binary for the specified operating system.
 
 Valid operating systems:
 
-- `darwin` 
-
-  Use for macOS.
 - `linux`
-- `windows`
 
 ### `--output, -o`
 
@@ -79,17 +72,17 @@ kes update
 Download a specific binary version and replace the current one:
 
 ```sh {.copy}
-kes update v0.21.0
+kes update 2025-03-12T09-35-18Z.aursu.1
 ```
 
 Download an older binary version and replace the current one:
 
 ```sh {.copy}
-kes update --downgrade v.0.19.0
+kes update --downgrade 2025-03-12T09-35-18Z.aursu.1
 ```
 
-Download the latest binary for macOS on an `arm64` chip like the M2 and save it to a file, keeping the current binary in place:
+Download the latest binary for Linux on `arm64` and save it to a file, keeping the current binary in place:
 
 ```sh {.copy}
-kes update -o ./kes-darwin-arm64 --os darwin --arch arm64
+kes update -o ./kes-linux-arm64 --os linux --arch arm64
 ```

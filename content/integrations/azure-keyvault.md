@@ -243,7 +243,7 @@ As an external application, you must register KES in [Azure Active Directory](ht
      -e KES_SERVER=https://127.0.0.1:7373  \
      -e KES_CLIENT_KEY=/certs/kes-server.key  \
      -e KES_CLIENT_CERT=/certs/kes-server.cert  \
-     quay.io/minio/kes:2024-01-11T13-09-29Z server  \
+     ghcr.io/aursu/kes:2025-03-12T09-35-18Z.aursu.1 server  \
        --auth  \
        --config=/etc/default/kes-config.yaml  \
    
@@ -251,7 +251,7 @@ As an external application, you must register KES in [Azure Active Directory](ht
      --name minio-server  \
      --pod "minio-kes-azure"  \
      -e "MINIO_CONFIG_ENV_FILE=/etc/default/minio"  \
-     quay.io/minio/minio:RELEASE.2024-01-31T20-20-33Z server  \
+     ghcr.io/aursu/minio:RELEASE.2026-12-17T22-36-52Z.aursu.17 server  \
        --console-address ":9001"
    ```
 
@@ -319,7 +319,7 @@ See the [KES for MinIO instruction guide]({{< relref "/tutorials/kes-for-minio.m
 The following section describes the Key Encryption Service (KES) configuration settings to use Azure Key Vault as the root KMS to store external keys, such as the keys used for Server-Side Encryption on a MinIO Server.
 
 {{< admonition title="MinIO Server Requires Expanded Permissions" type="important" >}}
-Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/minio/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
+Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/aursu/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
 The example configuration in this section contains all required permissions.
 {{< /admonition >}}
 

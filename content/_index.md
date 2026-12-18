@@ -6,7 +6,7 @@ draft: false
 tableOfContents: true
 ---
 
-This site provides information about [MinIO](https://min.io?ref=kes-docs)'s Key Encryption Service (KES) project.
+This site provides information about [MinIO](https://aursu.github.io/minio/)'s Key Encryption Service (KES) project, as maintained in the [aursu/minio-kes](https://github.com/aursu/minio-kes) fork.
 
 The documentation includes:
 
@@ -15,7 +15,8 @@ The documentation includes:
 - general documentation
 
 {{< admonition type="important" >}}
-MinIO deprecated and archived the Community KES project as of [Release 2025-03-12T09-35-18Z](https://github.com/minio/kes/releases/tag/2025-03-12T09-35-18Z).
+MinIO deprecated and archived the Community KES project as of [Release 2025-03-12T09-35-18Z](https://github.com/aursu/minio-kes/releases/tag/2025-03-12T09-35-18Z).
+The [aursu/minio-kes](https://github.com/aursu/minio-kes) fork continues it from that release, with images at `ghcr.io/aursu/kes` and signed binaries on its [releases](https://github.com/aursu/minio-kes/releases).
 
 MinIO Enterprise users should plan migration to AIStor KES for continued maintenance updates. 
 Please open a SUBNET issue for additional guidance.
@@ -153,7 +154,3 @@ MinIO strongly recommends synchronizing changes to configuration files in distri
 ### API Documentation
 
  - [Go SDK API](https://pkg.go.dev/github.com/minio/kes?tab=doc)
-
-### MinIO Blog Posts
-
- - [Introducing KES - Key Management at Scale](https://blog.min.io/introducing-kes/?rel=kes-docs)

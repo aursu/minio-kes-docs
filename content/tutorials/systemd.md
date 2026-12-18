@@ -11,12 +11,12 @@ This tutorial explains how to create a `systemd` service for KES on Linux system
 
 ## Install 
 
-[Download](https://github.com/minio/kes/releases/latest) the latest KES binary for your architecture and OS.
+[Download](https://github.com/aursu/minio-kes/releases/latest) the latest KES binary for your architecture (`amd64` or `arm64`).
 
 For example on `linux/amd64`, run:
 
 ```sh {.copy}
-curl -X GET 'https://github.com/minio/kes/releases/latest/download/kes-linux-amd64' --output kes-linux-amd64
+curl -L -X GET 'https://github.com/aursu/minio-kes/releases/latest/download/kes-linux-amd64' --output kes-linux-amd64
 ```
 
 ```sh {.copy}
@@ -42,9 +42,9 @@ Update the KES server configuration under `/etc/kes/config.yml`.
 
 To create a new KES server configuration file, see:
 - [Config file guide]({{< relref "configuration/#config-file" >}}) to setup KES together with a supported KMS.
-- [Annotated example](https://github.com/minio/kes/blob/master/server-config.yaml) for additional examples and documentation.
+- [Annotated example](https://github.com/aursu/minio-kes/blob/fork/server-config.yaml) for additional examples and documentation.
 
-The following example is the configuration file from our [FileSystem Guide](https://github.com/minio/kes/wiki/Filesystem-Keystore):
+The following example is the configuration file from our [FileSystem Guide]({{< relref "/tutorials/filesystem-keystore" >}}):
 
 ```yaml {.copy}
 address: 0.0.0.0:7373
@@ -76,7 +76,7 @@ Create the `systemd` service by creating a `kes.service` file under `/etc/system
 ```ini {.copy}
 [Unit]
 Description=KES
-Documentation=https://github.com/minio/kes/wiki
+Documentation=https://aursu.github.io/minio/kes/
 Wants=network-online.target
 After=network-online.target
 AssertFileIsExecutable=/usr/local/bin/kes

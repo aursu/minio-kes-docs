@@ -15,6 +15,12 @@ You can disable the requirement for a valid certificate when calling some endpoi
 
 If any endpoint does not require a certificate, failed calls result in an HTTP error instead of a TLS error.
 
+{{< admonition type="note" >}}
+The sample requests call a KES server at `https://127.0.0.1:7373` with the client key and certificate `root.key` and `root.cert`.
+Replace them with your server's address and your client's key and certificate.
+For a server with a self-signed certificate, such as the one of [Getting Started]({{< relref "/tutorials/getting-started" >}}), add `--cacert` with the server's certificate.
+{{< /admonition >}}
+
 
 | [**API**](#Version)                                     |                                                             |
 |:--------------------------------------------------------|:------------------------------------------------------------|
@@ -59,7 +65,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/version'
+    'https://127.0.0.1:7373/version'
 ```
 
 #### Sample Response
@@ -88,7 +94,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/ready'
+    'https://127.0.0.1:7373/v1/ready'
 ```
 
 #### Sample Response
@@ -114,7 +120,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/api'
+    'https://127.0.0.1:7373/v1/api'
 ```
 
 #### Sample Response
@@ -294,7 +300,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/metrics'
+    'https://127.0.0.1:7373/v1/metrics'
 ```
 
 #### Sample Response
@@ -363,7 +369,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/status'
+    'https://127.0.0.1:7373/v1/status'
 ```
 #### Sample Response
 ```json
@@ -397,7 +403,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request PUT \
-    'https://play.min.io:7373/v1/key/create/my-key'
+    'https://127.0.0.1:7373/v1/key/create/my-key'
 ```
 
 ### Import Key
@@ -415,7 +421,7 @@ $ curl \
     --cert root.cert \
     --request PUT \
     --data '{"bytes":"uNta318uv2GvEmMs5U4HiIWE/GtrpADR0cYZg+nhrkI="}' \
-    'https://play.min.io:7373/v1/key/import/my-key'
+    'https://127.0.0.1:7373/v1/key/import/my-key'
 ```
 
 ### Delete Key
@@ -436,7 +442,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request DELETE \
-    'https://play.min.io:7373/v1/key/delete/my-key'
+    'https://127.0.0.1:7373/v1/key/delete/my-key'
 ```
 
 ### List Keys
@@ -453,7 +459,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/key/list/my-key'
+    'https://127.0.0.1:7373/v1/key/list/my-key'
 ```
 
 #### Sample Response
@@ -487,7 +493,7 @@ $ curl \
     --cert root.cert \
     --request PUT \
     --data '{}' \
-    'https://play.min.io:7373/v1/key/generate/my-key'
+    'https://127.0.0.1:7373/v1/key/generate/my-key'
 ```
 
 #### Sample Response
@@ -515,7 +521,7 @@ $ curl \
     --cert root.cert \
     --request PUT \
     --data '{"plaintext":"SGVsbG8gV29ybGQhCg=="}' \
-    'https://play.min.io:7373/v1/key/encrypt/my-key'
+    'https://127.0.0.1:7373/v1/key/encrypt/my-key'
 ```
 
 #### Sample Response
@@ -541,7 +547,7 @@ $ curl \
     --cert root.cert \
     --request PUT \
     --data '{"ciphertext":"eyJhZWFkIjoiQUVTLTI1Ni1HQ00iLCJpdiI6ImJWbHRZVDdpUEtxUjNFYWpvaHp3cmc9PSIsIm5vbmNlIjoiSWxqaHBNcWViUUF5d1MxbyIsImJ5dGVzIjoiYlpNL1liU0E4ZSswVnFSUDhaR2UvdDJHQThrbzRBeXcwNGZBam1KWkIxKzk2OTg4VXYwcFJmRjEvS3poM1hGeCJ9"}' \
-    'https://play.min.io:7373/v1/key/decrypt/my-key'
+    'https://127.0.0.1:7373/v1/key/decrypt/my-key'
 ```
 
 #### Sample Response
@@ -594,7 +600,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/identity/describe/my-policy'
+    'https://127.0.0.1:7373/v1/identity/describe/my-policy'
 ```
 
 #### Sample Response
@@ -620,7 +626,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/policy/read/my-policy'
+    'https://127.0.0.1:7373/v1/policy/read/my-policy'
 ```
 
 ### Sample Response
@@ -650,7 +656,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/policy/list/my-policy'
+    'https://127.0.0.1:7373/v1/policy/list/my-policy'
 ```
 
 ### Sample Response
@@ -678,7 +684,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/identity/describe/650a2580943a87172933b7a8d26fa1dfdd0447762f26397f30c1b8bf8c78b913'
+    'https://127.0.0.1:7373/v1/identity/describe/650a2580943a87172933b7a8d26fa1dfdd0447762f26397f30c1b8bf8c78b913'
 ```
 
 #### Sample Response
@@ -710,7 +716,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/identity/self/describe'
+    'https://127.0.0.1:7373/v1/identity/self/describe'
 ```
 
 #### Sample Response
@@ -740,7 +746,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/identity/list/'
+    'https://127.0.0.1:7373/v1/identity/list/'
 ```
 
 #### Sample Response
@@ -770,7 +776,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/log/audit'
+    'https://127.0.0.1:7373/v1/log/audit'
 ```
 
 #### Sample Response
@@ -795,7 +801,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://play.min.io:7373/v1/log/error/'
+    'https://127.0.0.1:7373/v1/log/error/'
 ```
 
 #### Sample Response

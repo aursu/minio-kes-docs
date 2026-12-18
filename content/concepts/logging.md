@@ -46,7 +46,7 @@ This behavior can be changed in the KES server [configuration file]({{< relref "
 
 The KES CLI can subscribe to the server log API and pretty-print the log events:
 
-![](https://raw.githubusercontent.com/wiki/minio/kes/images/KES-audit-log.png)
+![](/images/KES-audit-log.png)
 
 ## Logs by API
 

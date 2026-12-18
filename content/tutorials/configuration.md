@@ -199,7 +199,7 @@ log:
 ```
 
 The `log` section **only** controls event logging to `STDOUT` and `STDERR`. 
-The KES server also provides audit and error log tracing through the API with [`/v1/log/audit/trace`](https://github.com/minio/kes/wiki/Server-API#trace-audit-log) and [`/v1/log/error/trace`](https://github.com/minio/kes/wiki/Server-API#trace-error-log).
+The KES server also provides audit and error log tracing through the API with [`/v1/log/audit/trace`]({{< relref "/concepts/server-api#audit-log" >}}) and [`/v1/log/error/trace`]({{< relref "/concepts/server-api#error-log" >}}).
 
 A client with sufficient permissions can subscribe to the audit or error log at any point in time.
 
@@ -361,7 +361,7 @@ keystore:
     path: ./keys # The key store directory. Keys will be created inside ./keys/
 ```
 
-For production setups, use a secure key store backed by a KMS such as [Hashicorp Vault](https://github.com/minio/kes/wiki/Hashicorp-Vault-Keystore). 
+For production setups, use a secure key store backed by a KMS such as [Hashicorp Vault]({{< relref "/integrations/hashicorp-vault-keystore" >}}). 
 
 ## Sample Configuration File
 

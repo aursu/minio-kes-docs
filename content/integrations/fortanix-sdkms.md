@@ -30,7 +30,7 @@ This tutorial shows how to setup a KES server that uses [Fortanix SDKMS](https:/
    - Select `REST API` as the integration 
    - Choose `API Key` as the authentication method
    
-     ![Step 2](https://raw.githubusercontent.com/wiki/minio/kes/images/fortanix-sdkms-step2.png)
+     ![Step 2](/images/fortanix-sdkms-step2.png)
 
 2. Assign Group
 
@@ -167,7 +167,7 @@ See the [KES for MinIO instruction guide]({{< relref "/tutorials/kes-for-minio.m
 The following section describes the Key Encryption Service (KES) configuration settings to use Fortanix SDKMS as the root KMS to store external keys, such as the keys used for Server-Side Encryption on a MinIO Server.
 
 {{< admonition title="MinIO Server Requires Expanded Permissions" type="important" >}}
-Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/minio/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
+Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/aursu/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
 The example configuration in this section contains all required permissions.
 {{< /admonition >}}
 

@@ -379,7 +379,7 @@ A dev server is ephemeral and is **not** meant to be run in production.
      --name kes-server  \
      --pod "minio-kes-vault"  \
      -e KES_SERVER=https://127.0.0.1:7373  \
-     quay.io/minio/kes:2024-01-11T13-09-29Z server  \
+     ghcr.io/aursu/kes:2025-03-12T09-35-18Z.aursu.1 server  \
        --config=/etc/default/kes-config.yaml 
    ```
 
@@ -448,7 +448,7 @@ See the [KES for MinIO instruction guide]({{< relref "/tutorials/kes-for-minio.m
 The following section describes the Key Encryption Service (KES) configuration settings to use Hashicorp Vault Keystore as the root KMS to store external keys, such as the keys used for Server-Side Encryption on a MinIO Server.
 
 {{< admonition title="MinIO Server Requires Expanded Permissions" type="important" >}}
-Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/minio/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
+Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/aursu/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
 The example configuration in this section contains all required permissions.
 {{< /admonition >}}
 
