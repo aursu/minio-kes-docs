@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.Language.Lang }}" class="scroll-pt-20 scroll-smooth lg:scroll-pt-4">
+<html lang="{{ .Site.Language.Lang }}" class="scroll-pt-[calc(var(--appbar-h)+4.5rem)] scroll-smooth motion-reduce:scroll-auto lg:scroll-pt-[calc(var(--appbar-h)+1rem)]">
 	<head>
 		{{ partial "head/meta" . }}
 		{{ partial "head/theme" . }}
@@ -19,12 +19,12 @@
 	</head>
 
 	<body
-		class="flex flex-col bg-surface font-sans leading-relaxed text-body overflow-x-hidden antialiased selection:bg-blue-500/20 rm:lg:h-screen rm:lg:overflow-hidden"
+		class="flex flex-col bg-surface font-sans leading-relaxed text-body overflow-x-hidden antialiased selection:bg-blue-500/20"
 		itemscope
 		itemtype="https://schema.org/WebPage"
 	>
 		{{ partial "site-header" . }}
-		<main class="relative mx-auto w-full flex-1 scroll-pt-4 items-start scroll-smooth nrm:max-w-container lg:flex rm:lg:overflow-auto p-5">
+		<main class="relative mx-auto w-full flex-1 items-start nrm:max-w-container lg:flex p-5">
 			{{ partial "menu" . }}
 			{{ partial "toc" . }}
 			<div class="min-w-0 flex-1 lg:pt-0 lg:p-7">

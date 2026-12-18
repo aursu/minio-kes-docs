@@ -1,17 +1,17 @@
 <aside
-	class="scrollbar fixed left-0 top-0 z-[30] hidden min-h-full w-72 flex-shrink-0 overflow-auto bg-surface lg:sticky lg:z-0 lg:block lg:min-h-0"
+	class="drawer scrollbar fixed left-0 top-0 z-[30] hidden min-h-full w-72 flex-shrink-0 overflow-auto bg-surface lg:sticky lg:top-[var(--appbar-h)] lg:z-0 lg:block lg:h-[calc(100vh-var(--appbar-h))] lg:min-h-0"
 	id="sidebar"
 >
-	<nav class="text-sm">
+	<nav class="drawer__nav text-sm" aria-label="Documentation">
 		<div class="-mr-3 -mt-3 flex justify-end lg:hidden">
-			<button id="sidebar-close" class="grid h-6 w-6 place-content-center rounded text-muted hover:bg-light-300 dark:hover:bg-dark-200">
+			<button id="sidebar-close" aria-label="Close navigation" class="grid h-6 w-6 place-content-center rounded text-muted hover:bg-light-300 dark:hover:bg-dark-200">
 				<svg class="h-2 w-2">
 					<use xlink:href="/img/svg-sprite.svg#close"></use>
 				</svg>
 			</button>
 		</div>
 
-		<h2 class="mb-6 text-md font-bold text-heading">
+		<h2 class="drawer__title mb-4 text-md font-bold text-heading">
 			<a class="hover:opacity-75" href="{{ .Site.Params.homeLink }}">{{ i18n "nav_title" }}</a>
 		</h2>
 
@@ -58,28 +58,26 @@
 							{{ $isCurrent := eq $current . }}
 							{{ $isAncestor := .IsAncestor $current }}
 							{{ $id := substr (sha1 .Permalink) 0 8 }}
-							{{ $headingClass := "mb-2 mt-6 block border-b border-light-400 pb-1 font-medium dark:border-dark-300 [&+span>ul]:!ml-0" }}
+							{{ $headingClass := "drawer__heading block [&+span>ul]:!ml-0 [&+span>ul]:!border-0 [&+span>ul]:!pl-0" }}
 							<li>
 								{{ if or .Content }}
 									{{ if .Params.Heading }}
 										<a
 											class="{{ $headingClass }} {{- if eq $current . }}
-												text-theme-red dark:text-heading font-medium
-											{{ else }}
-												text-heading hover:opacity-75
+												is-current
 											{{- end }}"
-											href="{{ .RelPermalink }}"
+											href="{{ .RelPermalink }}"{{ if eq $current . }} aria-current="page"{{ end }}
 										>
 											{{ partial "utils/title" . }}
 										</a>
 									{{ else }}
 										<a
-											href="{{ .RelPermalink }}"
-											class="{{- if eq $current . }}
-												text-theme-red dark:text-heading font-medium
-											{{ else }}
-												text-muted hover:text-black dark:hover:text-body
-											{{- end }} block py-1.5"
+											href="{{ .RelPermalink }}"{{ if eq $current . }} aria-current="page"{{ end }}
+											class="drawer__item {{- if eq $current . }}
+												is-current
+											{{- else if $isAncestor }}
+												is-ancestor
+											{{- end }} block"
 										>
 											{{ partial "utils/title" . }}
 										</a>
@@ -93,7 +91,7 @@
 									<span
 										class="{{ if $isAncestor }}
 											[&>ul]:ml-3 [&>ul]:!block
-										{{ end }} [&>ul_ul]:hidden [&_.text-theme-red+span>ul]:ml-3 [&_.text-theme-red+span>ul]:block"
+										{{ end }} [&>ul_ul]:hidden [&_.is-current+span>ul]:ml-3 [&_.is-current+span>ul]:block"
 									>
 										{{ template "tree-nav" dict "sect" .Pages "current" $current }}
 									</span>

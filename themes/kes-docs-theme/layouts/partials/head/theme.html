@@ -1,11 +1,16 @@
-<!-- The reader's theme choice, before the page renders (no flash of the
-     other scheme). Without a choice the system preference applies. The key
-     is the aursu/minio documentation's: one choice for the whole site. -->
+<!-- The reader's choices, before the page renders (no flash): the theme
+     (without a choice the system preference applies) and, on wide screens, a
+     collapsed navigation drawer; narrow screens always start with it closed.
+     The keys are the aursu/minio documentation's: one choice for the whole
+     site. -->
 <script>
 	try {
 		var docsTheme = localStorage.getItem("docs-theme");
 		if (docsTheme === "dark" || docsTheme === "light") {
 			document.documentElement.classList.add(docsTheme + "-mode");
+		}
+		if (localStorage.getItem("docs-drawer") === "collapsed" && window.matchMedia("(min-width: 1024px)").matches) {
+			document.documentElement.classList.add("drawer-collapsed");
 		}
 	} catch (e) {}
 </script>
