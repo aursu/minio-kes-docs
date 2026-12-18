@@ -34,7 +34,11 @@ commercial product.
   (theme assets with `npm ci`, then `hugo`). `build-docs.sh` and `stage.sh`
   copied the site to MinIO's servers and are removed; `make build` runs
   `build-pages.sh public`.
-- **Workflow** `build.yml`: on every pull request and push to `fork`, Node
+- **Workflows**: upstream's `makefile.yml` (push to `main`) and
+  `pr-ci-cd.yml` (pull requests) built the site and copied it with rsync to
+  MinIO's production and staging servers, with secrets this repository does
+  not have; on a pull request here the staging step failed. They are
+  replaced by `build.yml`: on every pull request and push to `fork`, Node
   24.22.3, the two scripts, then a check that no page links to the site
   root (`href="/..."`), which would leave `/minio/kes/`.
 
@@ -55,9 +59,9 @@ commercial product.
 - **Theme committed, not a submodule of MinIO's repository.** The fork must
   change the theme (header, footer), and a build should not depend on a
   repository MinIO may archive or remove, as it did with `minio/kes`.
-- **Hugo 0.138.0.** Upstream's last theme fix was for Hugo 0.136.1;
-  0.138.0 builds the site without warnings. A newer Hugo is a separate
-  change, checked page by page.
+- **Hugo 0.138.0**, the version upstream's workflows built the site with;
+  it builds without warnings. A newer Hugo is a separate change, checked
+  page by page.
 - **The `theme.toml` menus are left as they are.** Hugo does not read menus
   from a theme's `theme.toml` (it is the theme's description), so upstream's
   platform and "KES / MinIO / DirectPV Documentation" switches were never
