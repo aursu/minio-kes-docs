@@ -66,7 +66,7 @@ To minimize the risk of errors during the migration process, follow these best p
    ```sh {.copy}
    kes server --config <your-config-file.yml>
    ```
-4. If your user permissions allow [listing keys](https://github.com/minio/kes/wiki/Server-API#List-Keys) or you have `root` access, you can list the keys that should be migrated via:
+4. If your user permissions allow [listing keys]({{< relref "/concepts/server-api#list-keys" >}}) or you have `root` access, you can list the keys that should be migrated via:
  
    ```sh {.copy}
    export KES_SERVER=https://<KES-endpoint>
@@ -150,5 +150,5 @@ Only use `--merge` when repeating a migration attempt or doing the migration in 
 
 Before performing a live migration, consider getting assistance for this critical procedure.
 
-1. Practice first using two local [KES + FS deployments](https://github.com/minio/kes/wiki/Filesystem-Keystore) 
+1. Practice first using two local [KES + FS deployments]({{< relref "/tutorials/filesystem-keystore" >}}) 
 2. [Contact us](mailto:hello@min.io?subj=KES migration)

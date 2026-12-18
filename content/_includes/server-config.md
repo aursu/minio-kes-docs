@@ -1,5 +1,5 @@
 The following yaml file provides an example configuration file with notes for use.
-For the latest example file, see the [GitHub repository](https://raw.githubusercontent.com/minio/kes/master/server-config.yaml).
+For the latest example file, see the [GitHub repository](https://github.com/aursu/minio-kes/blob/fork/server-config.yaml).
 
 ```yaml {.copy}
 # The config file version. Currently this field is optional but future

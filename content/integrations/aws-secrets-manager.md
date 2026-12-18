@@ -238,7 +238,7 @@ See the [KES for MinIO instruction guide]({{< relref "/tutorials/kes-for-minio.m
 The following section describes the Key Encryption Service (KES) configuration settings to use AWS Secrets Manager and AWS Key Management System as the root KMS to store external keys, such as the keys used for Server-Side Encryption on a MinIO Server.
 
 {{< admonition title="MinIO Server Requires Expanded Permissions" type="important" >}}
-Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/minio/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
+Starting with [MinIO Server RELEASE.2023-02-17T17-52-43Z](https://github.com/aursu/minio/releases/tag/RELEASE.2023-02-17T17-52-43Z), MinIO requires expanded KES permissions for functionality. 
 The example configuration in this section contains all required permissions.
 {{< /admonition >}}
 
@@ -347,6 +347,6 @@ For complete documentation, see the [configuration page]({{< relref "/tutorials/
 | `keystore.aws.secretsmanager.endpoint` | The endpoint for the Secrets Manager service, including the region. For example, `secretsmanager.us-east-1.amazonaws.com`. |
 | `keystore.aws.secretsmanager.region` | The AWS region to use for other AWS services. |
 | `keystore.aws.secretsmanager.kmskey` | The root KMS Key to use for cryptographic operations. Formerly known as the Customer Master Key. |
-| `keystore.aws.secretsmanager.credentials` | The AWS Credentials to use for performing authenticated operations against Secrets Manager and KMS. The specified credentials *must* have the [appropriate permissions](https://docs.min.io/community/minio-object-store/operations/server-side-encryption/configure-minio-kes.html?ref=kes-docs). <br><br> Make entries for both `accesskey` and `secretkey`. The entry for `token` is typically optional. |
+| `keystore.aws.secretsmanager.credentials` | The AWS Credentials to use for performing authenticated operations against Secrets Manager and KMS. The specified credentials *must* have the [appropriate permissions](https://aursu.github.io/minio/operations/server-side-encryption/configure-minio-kes.html). <br><br> Make entries for both `accesskey` and `secretkey`. The entry for `token` is typically optional. |
 {{< /tab >}}
 {{< /tabs >}}

@@ -37,9 +37,8 @@ This starts a KES server on `127.0.0.1:7373` and stores keys in memory.
 1. Install the KES binary
 
    You can install the KES binary by:
-   - downloading a pre-compiled **Binary Release**
+   - downloading a pre-compiled **Binary Release** (Linux)
    - pulling the **Docker** image
-   - issuing a **Homebrew** command
    - compiling from **Source** with your Go toolchain
    
    Select the tab below for the method you would like to use.
@@ -48,24 +47,19 @@ This starts a KES server on `127.0.0.1:7373` and stores keys in memory.
    
    {{< tab "Binary Releases" >}} 
 
-   MinIO provides the following pre-compiled KES binary files.
-   Download the binary for your operating system and system architecture.
+   The [aursu/minio-kes releases](https://github.com/aursu/minio-kes/releases/latest) provide the following pre-compiled KES binary files.
+   Download the binary for your system architecture.
    
    | **OS**         | **ARCH** | **Binary**                                                                                   |
    |----------------|----------|----------------------------------------------------------------------------------------------|
-   | Linux          | amd64    | [linux-amd64](https://github.com/minio/kes/releases/latest/download/kes-linux-amd64)         |
-   | Linux          | arm64    | [linux-arm64](https://github.com/minio/kes/releases/latest/download/kes-linux-arm64)         |
-   | Linux          | ppc64le  | [linux-ppc64le](https://github.com/minio/kes/releases/latest/download/kes-linux-ppc64le)     |
-   | Linux          | s390x    | [linux-s390x](https://github.com/minio/kes/releases/latest/download/kes-linux-s390x)         |
-   | Apple (M1, M2) | arm64    | [darwin-arm64](https://github.com/minio/kes/releases/latest/download/kes-darwin-arm64)       |
-   | Apple (Intel)  | amd64    | [darwin-amd64](https://github.com/minio/kes/releases/latest/download/kes-darwin-amd64)       |
-   | Windows       | amd64    | [windows-amd64](https://github.com/minio/kes/releases/latest/download/kes-windows-amd64.exe) |
+   | Linux          | amd64    | [linux-amd64](https://github.com/aursu/minio-kes/releases/latest/download/kes-linux-amd64)         |
+   | Linux          | arm64    | [linux-arm64](https://github.com/aursu/minio-kes/releases/latest/download/kes-linux-arm64)         |
 
-   - Optionally, verify the binary using [minisign](https://jedisct1.github.io/minisign/) by downloading the corresponding [`.minisign` signature file](https://github.com/minio/kes/releases/latest).
-     Then fun the following command, replacing `<OS>` and `<ARCH>` with the values for your system:
+   - Optionally, verify the binary using [minisign](https://jedisct1.github.io/minisign/) by downloading the corresponding [`.minisig` signature file](https://github.com/aursu/minio-kes/releases/latest).
+     Then run the following command, replacing `<ARCH>` with the value for your system:
 
      ```shell {.copy}
-     minisign -Vm kes-<OS>-<ARCH> -P RWTx5Zr1tiHQLwG9keckT0c45M3AGeHD6IvimQHpyRywVWGbP1aVSGav
+     minisign -Vm kes-linux-<ARCH> -P RWTvgOld+/06Lrk1N2l2Xl/dlFuXqfNFB94zvnrREww9vLNQix3OIt16
      ```
 
    - Mark the downloaded file as executable if necessary for your OS.
@@ -79,19 +73,6 @@ This starts a KES server on `127.0.0.1:7373` and stores keys in memory.
      export PATH=$PATH:@HOME/minio-binaries/
      ```
 
-   **Important:** 
-   
-   - For Windows: Invoke the Windows executable file from the terminal, PowerShell, or Command Prompt.
-     You cannot double click the file from the Windows graphical user interface.
-
-   - For macOS: Create an exception to allow macOS to open the executable downloaded from the Internet.
-     
-     1. Locate the binary in Finder. 
-     2. `CTRL + Click` the file, then select `Open`.
-     3. Follow the prompts to open the app and create a security exception.
-     4. Close the window that opens showing the KES help page.
-     5. Return to the Terminal and verify you can access KES with `./kes -h`. 
-
 
    {{< /tab >}}
 
@@ -99,27 +80,19 @@ This starts a KES server on `127.0.0.1:7373` and stores keys in memory.
    Pull the release with the following command:
 
    ```shell {.copy}
-   docker pull minio/kes
+   docker pull ghcr.io/aursu/kes
    ``` 
-
-   {{< /tab >}}
-
-   {{< tab "Homebrew" >}} 
-
-   To install the KES binary with [Homebrew](https://brew.sh), run the following command:
-
-   ```shell {.copy}
-   brew install minio/stable/kes
-   ```
 
    {{< /tab >}}
 
    {{< tab "Source" >}} 
 
-   You can download and install the binary with your Go toolchain:
+   You can build the binary from the fork's sources with your Go toolchain (Go 1.26 or later):
 
    ```shell {.copy}
-   go install github.com/minio/kes/cmd/kes@latest
+   git clone --branch fork https://github.com/aursu/minio-kes.git
+   cd minio-kes
+   go build -o kes ./cmd/kes
    ```
 
    {{< /tab >}}

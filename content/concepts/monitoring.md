@@ -70,7 +70,7 @@ For a graphical dashboard, you can connect KES metrics scraped by Prometheus to 
 ![An example Grafana dashboard in dark mode showing KES metrics](../grafana-dashboard.png)
 
 MinIO provides an example Grafana dashboard configuration for KES.
-See the JSON file on [Github](https://github.com/minio/kes/blob/master/examples/grafana/dashboard.json).
+See the JSON file on [GitHub](https://github.com/aursu/minio-kes/blob/fork/examples/grafana/dashboard.json).
 
 ## References
 
