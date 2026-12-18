@@ -1,14 +1,20 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require("tailwindcss/plugin");
 
+// A colour from an MD3 token (assets/css/_md3.scss). color-mix keeps the
+// opacity modifiers (bg-light-300/50) working: Tailwind fills <alpha-value>.
+const md = (token) => `color-mix(in srgb, var(${token}) calc(<alpha-value> * 100%), transparent)`;
+
 module.exports = {
 	content: ["./layouts/**/*.html", "./assets/**/*.js"],
-	darkMode: "class",
+	// dark: follows the colour tokens: the reader's choice (html.dark-mode),
+	// or, without one, the system preference unless light was chosen.
+	darkMode: ["variant", ["@media (prefers-color-scheme: dark) { &:not(.light-mode *) }", "&:is(.dark-mode *)"]],
 	theme: {
 		fontFamily: {
-			sans: ["Geist", "sans-serif"],
-			heading: ["Satoshi", "sans-serif"],
-			mono: ["Geist Mono", "Courier", "monospace"],
+			sans: ["Roboto", "system-ui", "sans-serif"],
+			heading: ["Roboto", "system-ui", "sans-serif"],
+			mono: ["Roboto Mono", "ui-monospace", "monospace"],
 		},
 		fontSize: {
 			xxxs: 8/16 + "rem",
@@ -27,34 +33,38 @@ module.exports = {
 			"hero": ["clamp(40px, 6vw, 60px)", "1.2"],
 		},
 		extend: {
+			// The theme's palettes point at MD3 tokens, which follow the scheme:
+			// light-* (light-only surfaces and lines) and dark-* (their dark:
+			// counterparts), the red accent of MinIO on the primary role.
 			colors: {
+				surface: md("--md-surface"),
 				light: {
-					0: "#ffffff",
-					100: "#F5F5F5",
-					200: "#EFF0F1",
-					300: "#E8EAEC",
-					400: "#E1E3E6",
-					500: "#D9DDE2",
+					0: md("--md-surface-container-low"),
+					100: md("--md-surface-container"),
+					200: md("--md-surface-container-high"),
+					300: md("--md-outline-variant"),
+					400: md("--md-outline-variant"),
+					500: md("--md-outline"),
 				},
 				dark: {
-					0: "#19202A",
-					100: "#212936",
-					200: "#273140",
-					300: "#2E394A",
-					400: "#59667A",
-					500: "#8A93A4",
+					0: md("--md-surface"),
+					100: md("--md-surface-container"),
+					200: md("--md-surface-container-high"),
+					300: md("--md-outline"),
+					400: md("--md-outline"),
+					500: md("--md-on-surface-variant"),
 				},
 				theme: {
 					red: {
-						DEFAULT: "#CF163E",
-						hover: "#B51235",
-						strong: "#FF6C81",
-						minimal: "#FFE3E5",
-						neutral: "#FFA1AC",
-						bright: "#E91945",
+						DEFAULT: md("--md-primary"),
+						hover: md("--md-on-primary-container"),
+						strong: md("--md-primary"),
+						minimal: md("--md-primary-container"),
+						neutral: md("--md-primary-container"),
+						bright: md("--md-primary"),
 					},
-					"theme-neutral-subtle": "#D6DAE1",
-					"theme-border-subtle": "#566176"
+					"theme-neutral-subtle": md("--md-outline-variant"),
+					"theme-border-subtle": md("--md-outline"),
 				},
 			},
 			textColor: {
@@ -66,7 +76,7 @@ module.exports = {
 				container: "1300px",
 			},
 			borderColor: {
-				DEFAULT: "#D6DAE1",
+				DEFAULT: "var(--md-outline-variant)",
 			},
 			typography: {
 				DEFAULT: {
@@ -114,13 +124,14 @@ module.exports = {
 						pre: {
 							backgroundColor: "var(--pre-bg)",
 							color: "var(--text-color)",
-							fontWeight: "700",
+							fontWeight: "400",
 							borderRadius: "0.1875rem",
 							padding: "1rem 1.25rem",
 						},
 						code: {
 							backgroundColor: "var(--pre-bg)",
 							color: "var(--text-color)",
+							fontWeight: "400",
 							padding: "0.1rem 0.25rem 0",
 							borderRadius: "0.1875rem",
 							lineHeight: "1.2",

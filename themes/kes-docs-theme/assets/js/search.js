@@ -2,7 +2,7 @@ import groupBy from "lodash/groupBy";
 import truncate from "lodash/truncate";
 import { FlexSearch } from "flexsearch/dist/flexsearch.compact";
 import { Validator } from "@cfworker/json-schema";
-import { iconSprite, isMac, isReadMode, relativePathDepth } from "./utils";
+import { iconSprite, isMac, relativePathDepth } from "./utils";
 
 const input = document.querySelector("#search-input");
 const lang = input ? input.dataset.siteLang : "";
@@ -234,26 +234,22 @@ export const siteSearch = () => {
 	});
 
 	// Clear search
-	const ROOT = document.documentElement;
 	const SEARCH_ELEM = document.getElementById("search");
 	const SEARCH_TOGGLE_ELEMS = document.querySelectorAll(".search-toggle");
 	const searchClear = document.querySelectorAll(".search-clear");
 
 	if (SEARCH_ELEM) {
+		// The field lives in the top app bar and stays visible on every
+		// screen: clearing empties it (the results and the scrim hide with
+		// the text), no longer hides it in read mode.
 		searchClear.forEach((elem) => {
 			elem.addEventListener("click", () => {
-				if (isReadMode()) {
-					SEARCH_ELEM.classList.add("rm:hidden");
-					input.value = "";
-				} else {
-					input.value = "";
-				}
+				input.value = "";
 			});
 		});
 
 		SEARCH_TOGGLE_ELEMS.forEach((elem) => {
 			elem.addEventListener("click", () => {
-				SEARCH_ELEM.classList.remove("rm:hidden");
 				input.focus();
 			});
 		});
@@ -272,19 +268,14 @@ export const siteSearch = () => {
 
 			// Focus search input
 			if (metaKey && e.key === "k") {
-				if (isReadMode()) {
-					SEARCH_ELEM.classList.remove("rm:hidden");
-					input.focus();
-				} else {
-					input.focus();
-				}
+				input.focus();
 				e.preventDefault();
 			}
 
 			// Clear search
-			if (e.key === "Escape") {
-				SEARCH_ELEM.classList.add("rm:hidden");
+			if (e.key === "Escape" && input.value) {
 				input.value = "";
+				input.blur();
 			}
 		});
 	}

@@ -2,6 +2,7 @@
 <html lang="{{ .Site.Language.Lang }}" class="scroll-pt-20 scroll-smooth lg:scroll-pt-4">
 	<head>
 		{{ partial "head/meta" . }}
+		{{ partial "head/theme" . }}
 		<title>
 			{{- if eq .Kind "home" -}}
 				{{ .Site.Title }}
@@ -18,7 +19,7 @@
 	</head>
 
 	<body
-		class="flex flex-col bg-white font-sans leading-relaxed text-body overflow-x-hidden antialiased selection:bg-blue-500/20 dark:bg-dark-0 rm:lg:h-screen rm:lg:overflow-hidden"
+		class="flex flex-col bg-surface font-sans leading-relaxed text-body overflow-x-hidden antialiased selection:bg-blue-500/20 rm:lg:h-screen rm:lg:overflow-hidden"
 		itemscope
 		itemtype="https://schema.org/WebPage"
 	>

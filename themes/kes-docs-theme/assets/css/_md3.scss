@@ -1,0 +1,93 @@
+// Material Design 3 colour tokens, shared with aursu.github.io (the blog's
+// assets/css/main.scss uses the same names and values) and copied from the
+// aursu/minio documentation (aursu/docs, _md3.scss), plus the tertiary and
+// error roles the admonitions need.
+//
+// Light is the default. Dark applies when the reader chose it (html.dark-mode,
+// set by the toggle in the header and kept in localStorage) or, without a
+// choice, when the system prefers it and the reader did not choose light
+// (html.light-mode). Tailwind's dark: variant follows the same rule
+// (tailwind.config.js, darkMode).
+
+@mixin md3-light {
+    --md-surface: #f9fafb;
+    --md-surface-container-low: #ffffff;
+    --md-surface-container: #f2f4f7;
+    --md-surface-container-high: #e8ecf0;
+    --md-on-surface: #181c20;
+    --md-on-surface-variant: #555f6d;
+    --md-outline: #c6cdd6;
+    --md-outline-variant: #dde2e8;
+    --md-primary: #216b58;
+    --md-on-primary: #ffffff;
+    --md-primary-container: #d3f0e5;
+    --md-on-primary-container: #0c3d30;
+    --md-secondary-container: #e4eaf1;
+    --md-on-secondary-container: #2c3846;
+    --md-tertiary-container: #fbefc9;
+    --md-on-tertiary-container: #5a4300;
+    --md-error-container: #fbe4e3;
+    --md-on-error-container: #8c1d18;
+    --md-elev-1: 0 1px 2px rgba(0, 0, 0, 0.12), 0 1px 3px 1px rgba(0, 0, 0, 0.08);
+    --md-elev-2: 0 2px 6px 2px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.18);
+    --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.2);
+    --md-inverse-surface: #2d3135;
+    --md-inverse-on-surface: #eff1f5;
+    --md-card-bg: #ffffff;
+
+    color-scheme: light;
+}
+
+@mixin md3-dark {
+    --md-surface: #111418;
+    --md-surface-container-low: #171b21;
+    --md-surface-container: #1c2128;
+    --md-surface-container-high: #242a33;
+    --md-on-surface: #e3e7ee;
+    --md-on-surface-variant: #9aa3b2;
+    --md-outline: #38404d;
+    --md-outline-variant: #272d37;
+    --md-primary: #72cdb0;
+    --md-on-primary: #00382b;
+    --md-primary-container: #1b3a31;
+    --md-on-primary-container: #a9ebd5;
+    --md-secondary-container: #232c37;
+    --md-on-secondary-container: #c5d1e0;
+    --md-tertiary-container: #3a3018;
+    --md-on-tertiary-container: #f0d78f;
+    --md-error-container: #3d1a1a;
+    --md-on-error-container: #ffb4ab;
+    --md-elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.18);
+    --md-elev-2: 0 2px 6px 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.34);
+    --md-elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --md-inverse-surface: #e3e7ee;
+    --md-inverse-on-surface: #2d3135;
+    --md-card-bg: #1c2128;
+
+    color-scheme: dark;
+}
+
+:root {
+    @include md3-light;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+}
+
+:root.dark-mode {
+    @include md3-dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.light-mode) {
+        @include md3-dark;
+    }
+}
+
+// Keyboard focus stays visible.
+:focus-visible {
+    outline: 2px solid var(--md-primary) !important;
+    outline-offset: 2px;
+}

@@ -1,8 +1,13 @@
 // Site
 @import "./mixins";
+@import "./md3";
 @import "./theme";
 @import "./font";
 @import "./misc";
+@import "./appbar";
 
 // Vendors
 @import "./vendors/highlightjs";
+
+// Syntax highlighting in both schemes, over the vendor colours
+@import "./md3-highlight";
