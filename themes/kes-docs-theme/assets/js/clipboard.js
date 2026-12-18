@@ -1,16 +1,18 @@
 import ClipboardJS from "clipboard/src/clipboard";
+import { showSnackbar } from "./md3";
 
 export const clipboard = () => {
 	const COPY_ELS = document.querySelectorAll(".highlight.copy");
 
 	if (COPY_ELS.length) {
 		COPY_ELS.forEach((el) => {
-			// Create copy button
+			// Create copy button: an MD3 icon button (_components.scss draws
+			// the content_copy icon, and check after a copy)
 			const COPY_BTN = document.createElement("button");
-			COPY_BTN.setAttribute("class", "copy-btn text-xs font-medium absolute top-1.5 right-3 opacity-0 cursor-pointer transition-opacity duration-200");
+			COPY_BTN.setAttribute("class", "copy-btn");
 			COPY_BTN.setAttribute("type", "button");
 			COPY_BTN.setAttribute("aria-label", "Copy to clipboard");
-			COPY_BTN.innerHTML = "Copy";
+			COPY_BTN.setAttribute("title", "Copy");
 
 			el.insertAdjacentElement("afterBegin", COPY_BTN);
 
@@ -21,12 +23,13 @@ export const clipboard = () => {
 				},
 			});
 
-			// Show success text
+			// Confirm: the check icon for a moment, and a snackbar
 			clipboardBtn.on("success", function (e) {
 				e.clearSelection();
-				e.trigger.textContent = "Copied";
+				e.trigger.classList.add("success");
+				showSnackbar("Copied to clipboard");
 				setTimeout(function () {
-					e.trigger.textContent = "Copy";
+					e.trigger.classList.remove("success");
 				}, 2000);
 			});
 		});

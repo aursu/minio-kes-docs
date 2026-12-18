@@ -12,3 +12,7 @@
 
 // Syntax highlighting in both schemes, over the vendor colours
 @import "./md3-highlight";
+
+// MD3 page components, over the theme and the vendor styles
+@import "./icons";
+@import "./components";

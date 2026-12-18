@@ -1,7 +1,7 @@
 import { clipboard } from "./clipboard";
 import { header } from "./header";
 import { imagePreview } from "./imagePreview";
-import { appbarHeight, navigationDrawer, scrollSpy, themeToggle } from "./md3";
+import { appbarHeight, backToTop, navigationDrawer, ripples, scrollSpy, tabIndicators, themeToggle } from "./md3";
 import { siteSearch } from "./search";
 import { sidebar } from "./sidebar";
 import { toc } from "./toc";
@@ -29,3 +29,8 @@ themeToggle();
 appbarHeight();
 navigationDrawer();
 scrollSpy();
+
+// MD3 components: tab indicator, back-to-top FAB, ripple
+tabIndicators();
+backToTop();
+ripples();
