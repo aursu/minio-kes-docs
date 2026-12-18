@@ -21,7 +21,10 @@ CSS and JS from `package-lock.json` and runs Hugo. It needs Node (the
 workflows use 24.22.3) and a clone with its full history: page dates come
 from git.
 
-The "Build" workflow runs both on every pull request and push to `fork`.
+The "Build" workflow runs both on every pull request and push to `fork`, then
+checks the built site: no link to the host root, every link without a scheme
+resolves to a page of the site, and the sitemap has full addresses
+(`fork/test/check-links.py`).
 Publishing is done by [aursu/aursu.github.io](https://github.com/aursu/aursu.github.io):
 its Pages workflow builds this repository into `/minio/kes/`.
 
@@ -34,3 +37,4 @@ its Pages workflow builds this repository into `/minio/kes/`.
 | 03 | [Material Design 3, step 2: navigation drawer, sticky app bar, "On This Page"](notes/03-md3-navigation.md) |
 | 04 | [Material Design 3, step 3: admonitions, tables, code blocks and copy, tabs, FAB, ripple](notes/04-md3-components.md) |
 | 05 | [links, images and downloads of the fork](notes/05-fork-links.md) |
+| 06 | [MinIO KMS link, sitemap addresses, link check](notes/06-kms-link-sitemap.md) |

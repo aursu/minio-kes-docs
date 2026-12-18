@@ -13,6 +13,8 @@ enableGitInfo = 'true'
 
 [params]
     homeLink = '/'
+    # Where the site is published; the sitemap's page addresses start with it.
+    publishURL = 'https://aursu.github.io/minio/kes/'
 
 [markup]
   [markup.goldmark]

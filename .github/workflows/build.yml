@@ -39,3 +39,7 @@ jobs:
             echo "::error::links to the site root (see above)"
             exit 1
           fi
+
+      # Links on the site resolve to its pages; the sitemap has full addresses.
+      - name: Links on the site and the sitemap
+        run: python3 fork/test/check-links.py "$RUNNER_TEMP/site/minio/kes" https://aursu.github.io/minio/kes/
