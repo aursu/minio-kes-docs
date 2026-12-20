@@ -44,7 +44,7 @@ Running a TLS proxy between your KES clients and KES servers has some pros and c
 ### Cons
  - The TLS proxy can act as any KES identity - including the admin identity, if not disabled.
    It is very important to configure your TLS proxy securely and keep it up to date. 
-   For more information take a look at the [Security Implications](#Security-Implications) and [Best Practices](#Best-Practices) sections below.
+   For more information take a look at the [Security Implications](#security-implications) and [Best Practices](#best-practices) sections below.
  - TLS proxies add additional overhead due to an additional TLS handshake. 
    However, modern TLS proxies make this additional overhead negligible for the user.
 
@@ -74,7 +74,7 @@ You must configure and properly manage the proxy to mitigate these risks.
 
 ## Best Practices
 
-The [Security Implications](#Security-Implications) explained above require some best practice settings, particularly in production environments.
+The [Security Implications](#security-implications) explained above require some best practice settings, particularly in production environments.
 
 We suggest at least the following actions for such environments.
 

@@ -71,6 +71,9 @@ in throwaway containers on the build host. Certificates were made with
   - Two cautions record what aursu.1 does: self describe answers 404 to
     every identity but the admin (`server.go:1091`, `req.Resource` for
     `req.Identity`), and the log streams deliver nothing.
+- **Anchors.** Five in-page links used capitalized anchors (`#Version`,
+  `#Policy-API`, `#Security-Implications`, `#Best-Practices`) that Hugo
+  writes in lower case.
 - **Logging.**
   - Both logs are on by default at `INFO`. Levels are `DEBUG`, `INFO`,
     `WARN`, `ERROR`, plus `on`/`off`.

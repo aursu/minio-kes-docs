@@ -22,7 +22,7 @@ For a server with a self-signed certificate, such as the one of [Getting Started
 {{< /admonition >}}
 
 
-| [**API**](#Version)                                     |                                                             |
+| [**API**](#version)                                     |                                                             |
 |:--------------------------------------------------------|:------------------------------------------------------------|
 | [`/version`](#version)                                  | Get version information.                                    |
 | [`/v1/ready`](#ready)                                   | Return KES server readiness.                                |
@@ -39,7 +39,7 @@ For a server with a self-signed certificate, such as the one of [Getting Started
 | [`/v1/key/encrypt`](#encrypt-key)                       | Encrypt a (small) plaintext with a key.                     |
 | [`/v1/key/decrypt`](#decrypt-key)                       | Decrypt a (small) ciphertext with a key.                    |
 | [`/v1/key/hmac`](#hmac)                                 | Compute an HMAC of a message with a key.                    |
-| [**Policy API**](#Policy-API)                           |                                                             |
+| [**Policy API**](#policy-api)                           |                                                             |
 | [`/v1/policy/describe`](#describe-policy)               | Fetch information about a policy.                           |
 | [`/v1/policy/read`](#read-policy)                       | Fetch a policy.                                             |
 | [`/v1/policy/list`](#list-policy)                       | List policies.                                              |
