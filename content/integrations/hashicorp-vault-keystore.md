@@ -103,10 +103,11 @@ A dev server is ephemeral and is **not** meant to be run in production.
 
 1. Set `VAULT_ADDR` endpoint
 
-   The Vault CLI needs to know the Vault endpoint:
+   The Vault CLI needs to know the Vault endpoint.
+   A dev server listens on plain HTTP; use `https://` for a Vault server with TLS:
    
    ```sh {.copy}
-   export VAULT_ADDR='https://127.0.0.1:8200'
+   export VAULT_ADDR='http://127.0.0.1:8200'
    ```
    
 2. Set `VAULT_TOKEN`
@@ -316,7 +317,7 @@ A dev server is ephemeral and is **not** meant to be run in production.
 
    Create the KES server configuration file: `config.yml`.
    
-   Make sure that the identity in the policy section matches the `client.crt` identity.
+   Set the admin identity to the identity of the API key generated above.
    Add the approle `role_id` and `secret_id` obtained earlier.
    
    ```yaml {.copy}  
@@ -325,12 +326,12 @@ A dev server is ephemeral and is **not** meant to be run in production.
      identity: "" # For example: cf6c535e738c1dd47a1d746366fde7f0309d1e0a8471b9f6e909833906afbbfa
       
    tls:
-     key: private.key    # The KES server TLS private key
-     cert: public.crt    # The KES server TLS certificate
+     key: server.key     # The KES server TLS private key
+     cert: server.cert   # The KES server TLS certificate
       
    keystore:
       vault:
-        endpoint: https://127.0.0.1:8200
+        endpoint: http://127.0.0.1:8200  # The dev server listens on plain HTTP
         version:  v1 # The K/V engine version - either "v1" or "v2".
         engine:   kv # The engine path of the K/V engine. The default is "kv".
         approle:
@@ -348,10 +349,11 @@ A dev server is ephemeral and is **not** meant to be run in production.
    kes server --config config.yml
    ```
 
-   In Linux environments, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall to prevent the OS from writing in-memory data to disk (swapping). 
-   This prevents leaking sensitive data.
+   On Linux, the KES server calls [`mlockall`](https://man7.org/linux/man-pages/man2/mlock.2.html) at startup.
+   This prevents the OS from writing in-memory data to disk (swapping).
+   There is no flag for it: the call succeeds when the process runs as `root` or holds the `CAP_IPC_LOCK` capability.
    
-   Use the following command to allow KES to use the `mlock` syscall without running with `root` privileges:
+   Use the following command to let KES lock its memory without running as `root`:
 
    ```sh {.copy}
    sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
@@ -378,13 +380,12 @@ A dev server is ephemeral and is **not** meant to be run in production.
      --cap-add IPC_LOCK  \
      --name kes-server  \
      --pod "minio-kes-vault"  \
-     -e KES_SERVER=https://127.0.0.1:7373  \
      ghcr.io/aursu/kes:2025-03-12T09-35-18Z.aursu.1 server  \
        --config=/etc/default/kes-config.yaml 
    ```
 
    You can verify the status of the containers using the following command.
-   The command should show three pods, one for the Pod, one for KES, and one for MinIO.
+   The command should list two containers: the pod's infra container and KES.
 
    ```sh {.copy}
    sudo podman container list
@@ -395,12 +396,12 @@ A dev server is ephemeral and is **not** meant to be run in production.
 
 ## KES CLI Access
 
-1. Set `KES_SERVER` endpoint
+1. Set the `MINIO_KES_SERVER` endpoint
 
    The following environment variable specifies the KES server the KES CLI should talk to:
 
    ```sh {.copy}
-   export KES_SERVER=https://127.0.0.1:7373
+   export MINIO_KES_SERVER=https://127.0.0.1:7373
    ```
 
 2. Define the CLI access credentials
@@ -408,11 +409,11 @@ A dev server is ephemeral and is **not** meant to be run in production.
    The following environment variable sets the key the client uses to talk to a KES server:
    
    ```sh {.copy}
-   export KES_API_KEY=kes:v1:ABfa1xsnIV0lltXQC8tHXic8lte7J6hT7EoGv6+s5QCW
+   export MINIO_KES_API_KEY=kes:v1:ABfa1xsnIV0lltXQC8tHXic8lte7J6hT7EoGv6+s5QCW
    ```
 
-   Replace the value with your server's API Key.
-   The server's API key displays in the output when you start the server.
+   Replace the value with the API key generated in step 2 of the KES server setup.
+   Its identity is the admin identity in the config file.
 
 3. Test the Configuration
      
@@ -422,6 +423,12 @@ A dev server is ephemeral and is **not** meant to be run in production.
    kes status -k
    ```
    
+   Create a key:
+
+   ```sh {.copy}
+   kes key create my-key-1 -k
+   ```
+
    Use the key to generate a new data encryption key:
 
    ```sh
@@ -431,11 +438,10 @@ A dev server is ephemeral and is **not** meant to be run in production.
    The command output resembles the following:
 
    ```sh
-   {
-     plaintext : UGgcVBgyQYwxKzve7UJNV5x8aTiPJFoR+s828reNjh0=
-     ciphertext: eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaWQiOiIxMTc1ZjJjNDMyMjNjNjNmNjY1MDk5ZDExNmU3Yzc4NCIsIml2IjoiVHBtbHpWTDh5a2t4VVREV1RSTU5Tdz09Iiwibm9uY2UiOiJkeGl0R3A3bFB6S21rTE5HIiwiYnl0ZXMiOiJaaWdobEZrTUFuVVBWSG0wZDhSYUNBY3pnRWRsQzJqWFhCK1YxaWl2MXdnYjhBRytuTWx0Y3BGK0RtV1VoNkZaIn0=
-   }
+   {"plaintext":"iVf3PEP8aQ9uROaUuSnkDuLgc3jfdSeq1s7nzNlB0hk=","ciphertext":"rVwHU1O540L18hA9RYaBaNm1vJoJy90BuTno5fer/2JCv6faEa8o/aqHKSV2V6Ja6P8DIa8ykP+RsOnhpib8IjYzEg46jnrwatk0ng=="}
    ```
+
+   `-k` (`--insecure`) skips the verification of the self-signed server certificate.
 
 ## Using KES with a MinIO Server
 
@@ -460,11 +466,15 @@ Fields with `${<STRING>}` use the environment variable matching the `<STRING>` v
 You can use this functionality to set credentials without writing them to the configuration file.
 
 The YAML assumes a minimal set of permissions for the MinIO deployment accessing KES. 
-As an alternative, you can omit the `policy.minio-server` section and instead set the `${MINIO_IDENTITY}` hash as the `${ROOT_IDENTITY}`.
+As an alternative, you can omit the `policy.minio-server` section and instead set the `${MINIO_IDENTITY}` hash as the `admin.identity`.
+The admin identity can perform every API operation, so this grants MinIO more than it needs.
+
+Required fields left empty (`""`) stop the server at startup: fill them in for your setup.
 
 ```yaml {.copy}
 address: 0.0.0.0:7373
-root: ${ROOT_IDENTITY}
+admin:
+  identity: ${ADMIN_IDENTITY}
 
 tls:
   key: kes-server.key
@@ -481,19 +491,15 @@ policy:
     - /v1/key/create/*
     - /v1/key/generate/*
     - /v1/key/decrypt/*
-    - /v1/key/bulk/decrypt
     - /v1/key/list/*
     - /v1/status
     - /v1/metrics
     - /v1/log/audit
     - /v1/log/error
-    deny:
-    - /v1/key/generate/my-app-internal*
-    - /v1/key/decrypt/my-app-internal*
     identities:
     - ${MINIO_IDENTITY}
 
-    my-app:
+  my-app:
     allow:
     - /v1/key/create/my-app*
     - /v1/key/generate/my-app*
@@ -505,11 +511,6 @@ policy:
     - df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258
     - c0ecd5962eaf937422268b80a93dde4786dc9783fb2480ddea0f3e5fe471a731
 
-keys:
-  - name: "minio-encryption-key-alpha"
-  - name: "minio-encryption-key-baker"
-  - name: "minio-encryption-key-charlie"
-
 cache:
   expiry:
     any: 5m0s
@@ -518,12 +519,12 @@ cache:
 
 log:
 
-  # Log error events to STDERR. Valid values are "on" or "off". 
-  # Default is "on".
+  # Level of error events logged to STDERR: DEBUG, INFO, WARN, ERROR,
+  # "on" (same as INFO) or "off". Default is INFO.
   error: on
 
-  # Log audit events to STDOUT. Valid values are "on" and "off". 
-  # Default is "off".
+  # Level of audit events logged to STDOUT, with the same values.
+  # Default is INFO.
   audit: off
 
 keystore:
@@ -533,19 +534,21 @@ keystore:
     version: ""   
     namespace: "" 
     prefix: ""    
-    transit:      
-      engine: ""  
-      key: ""     
+    # transit:   # Optional; with an empty key the server does not start.
+    #   engine: ""
+    #   key: ""
     approle:    
       namespace: "" 
       engine: ""    
       id: ""        
       secret: ""    
-    kubernetes: 
-      namespace: "" 
-      engine: ""    
-      role: ""      
-      jwt:  ""      
+    # Use either approle or kubernetes, not both:
+    # with both sections set, the server does not start.
+    # kubernetes:
+    #   namespace: ""
+    #   engine: ""
+    #   role: ""
+    #   jwt:  ""
     tls:        
       key: ""   
       cert: ""  
@@ -563,12 +566,11 @@ For complete documentation, see the [configuration page]({{< relref "/tutorials/
 | <div style="width:275px"> Key  </div>                        | Description                    |
 |-----------------------------|--------------------------------|
 | `address`                     | The network address and port the KES server listens to on startup. Defaults to port `7373` on all host network interfaces. |
-| `root`                        | The identity for the KES superuser (`root`) identity. Clients connecting with a TLS certificate whose hash (`kes identity of client.cert`) matches this value have access to all KES API operations. Specify `disabled` to remove the root identity and rely only on the `policy` configuration for controlling identity and access management to KES. |
+| `admin.identity`              | The admin identity. Clients connecting with a TLS certificate or API key whose identity (`kes identity of client.cert`) matches this value have access to all KES API operations. Specify `disabled` to remove the admin identity and rely only on the `policy` configuration for controlling identity and access management to KES. The field is required. |
 | `tls`                         | The TLS private key and certificate used by KES for establishing TLS-secured communications. Specify the full path for both the private `.key` and public `.cert` to the `key` and `cert` fields, respectively. |
-| `policy`                      | Specify one or more [policies]({{< relref "/tutorials/configuration.md#policy-configuration" >}}) to control access to the KES server. MinIO SSE requires access to the following KES cryptographic APIs: <br><br> `/v1/key/create/*` <br> `/v1/key/generate/*` <br> `/v1/key/decrypt/*` <br><br> Specifying additional keys does not expand MinIO SSE functionality and may violate security best practices around providing unnecessary client access to cryptographic key operations. <br><br> You can restrict the range of key names MinIO can create as part of performing SSE by specifying a prefix before the `*.` For example, `minio-sse-*` only grants access to `create`, `generate`, or `decrypt` keys using the `minio-sse-` prefix. <br><br>KES uses mTLS to authorize connecting clients by comparing the hash of the TLS certificate against the `identities` of each configured policy. Use the `kes identity of` command to compute the identity of the MinIO mTLS certificate and add it to the `policy.<NAME>.identities` array to associate MinIO to the `<NAME>` policy. |
-| `keys`                        | Specify an array of keys which *must* exist on the root KMS for KES to successfully start. KES attempts to create the keys if they do not exist and exits with an error if it fails to create one or more keys. KES does not accept any client requests until it completes validation of all specified keys.|
-| `cache`                       | Specify expiration of cached keys in `#d#h#m#s` format. Unexpired keys may be used in the event the KMS becomes temporarily unavailable. <br><br> Entries may be set for `any` key, `unused` keys, or `offline` keys. <br><br> If not set, KES uses values of `5m` for all keys, `20s` for unused keys, and `0s` for offline keys. |
-| `log`                         | Enable or disable output for `error` and `audit` type logging events to the console. |
+| `policy`                      | Specify one or more [policies]({{< relref "/tutorials/configuration.md#policy-configuration" >}}) to control access to the KES server. MinIO SSE requires access to the following KES cryptographic APIs: <br><br> `/v1/key/create/*` <br> `/v1/key/generate/*` <br> `/v1/key/decrypt/*` <br><br> Specifying additional keys does not expand MinIO SSE functionality and may violate security best practices around providing unnecessary client access to cryptographic key operations. <br><br> You can restrict the range of key names MinIO can create as part of performing SSE by specifying a prefix before the `*`. For example, `minio-sse-*` only grants access to `create`, `generate`, or `decrypt` keys using the `minio-sse-` prefix. <br><br>KES uses mTLS to authorize connecting clients by comparing the hash of the TLS certificate against the `identities` of each configured policy. Use the `kes identity of` command to compute the identity of the MinIO mTLS certificate and add it to the `policy.<NAME>.identities` array to associate MinIO to the `<NAME>` policy. |
+| `cache`                       | Specify expiration of cached keys in `#h#m#s` format. Unexpired keys may be used in the event the KMS becomes temporarily unavailable. <br><br> Entries may be set for `any` key, `unused` keys, or `offline` keys. <br><br> If `any` is not set, KES uses `5m`; `offline` defaults to `0s` (disabled). Always set `unused` together with `any`: in KES `2025-03-12T09-35-18Z.aursu.1`, when `unused` is not set, the server sets `any` to `30s` and does not evict unused keys. |
+| `log`                         | The level of `error` events on STDERR and `audit` events on STDOUT: `DEBUG`, `INFO`, `WARN`, `ERROR`, `on` (same as `INFO`) or `off`. Both default to `INFO`. |
 | `keystore.vault.endpoint` | The Vault endpoint. For example, `https://127.0.0.1:8200` |
 | `keystore.vault.engine` | The path of the K/V engine. For example, `secrets`. <br><br> If empty, defaults to: `kv` (Vault default).  |
 | `keystore.vault.version` | The K/V engine version, either `v1` or `v2`. `v1` engine is recommended. |
@@ -615,7 +617,7 @@ For each KES tenant, there must be a corresponding Vault policy.
 
   ```hcl {.copy}
   path "kv/<tenant-name>/*" {
-     capabilities = [ "create", "read", "delete" ]
+     capabilities = [ "create", "read", "delete", "list" ]
   }
   ```
    
@@ -641,7 +643,6 @@ keystore:
      approle:
        id:     "" # Your AppRole ID
        secret: "" # Your AppRole Secret
-       retry:  15s
      status:
        ping: 10s
      tls:
@@ -656,13 +657,13 @@ There can be `M` KES tenants connected to the same Vault server/cluster.
 
 This means `N × M` KES server instances can connect to a single Vault.
 
-Therefore, each KES tenant has a separate prefix at the K/V secret engine. 
-For each KES tenant there has to be a corresponding Vault policy.
+Each KES tenant uses its own [Vault namespace](https://developer.hashicorp.com/vault/docs/enterprise/namespaces), a Vault Enterprise feature.
+For each KES tenant there has to be a corresponding Vault policy in its namespace.
 
 - For K/V `v1`:
   ```hcl {.copy}
   path "kv/<tenant-name>/*" {
-     capabilities = [ "create", "read", "delete" ]
+     capabilities = [ "create", "read", "delete", "list" ]
   }
   ```
 
@@ -687,7 +688,6 @@ keystore:
      approle:
        id:     "" # Your AppRole ID
        secret: "" # Your AppRole Secret
-       retry:  15s
      status:
        ping: 10s
      tls:
@@ -706,9 +706,28 @@ KES then uses the vault-managed key to store or retrieve keys from the Vault.
 If the specified transit key is incorrect, disabled, removed, or otherwise unaccessible, KES cannot retrieve any vault keys nor perform any en/decryption operations relying on those keys.
 {{< /admonition >}}
 
-To configure Transit, add the following section to the KES Configuration YAML's `keystore.vault` section:
+Enable the transit engine and create the key KES should use:
 
 ```sh {.copy}
+vault secrets enable transit
+vault write -f transit/keys/kes-transit
+```
+
+Add the following paths to the Vault policy of KES.
+Without them, KES cannot create or read keys (`failed to create key`):
+
+```hcl {.copy}
+path "transit/encrypt/kes-transit" {
+   capabilities = [ "update" ]
+}
+path "transit/decrypt/kes-transit" {
+   capabilities = [ "update" ]
+}
+```
+
+To configure Transit, add the following section to the KES Configuration YAML's `keystore.vault` section:
+
+```yaml {.copy}
 keystore:
   vault:
     transit:      # Optionally encrypt keys stored on the K/V engine with a Vault-managed key.
@@ -719,4 +738,4 @@ keystore:
 ## References
 
 - [Server API Doc]({{< relref "/concepts/server-api" >}})
-- [Go SDK Doc](https://pkg.go.dev/github.com/minio/kes)
+- [Go SDK Doc](https://pkg.go.dev/github.com/minio/kms-go/kes)
