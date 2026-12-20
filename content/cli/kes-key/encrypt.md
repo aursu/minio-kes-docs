@@ -41,6 +41,10 @@ The string to encrypt.
 
 {{< include "_includes/params/insecure.md" >}}
 
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
+
 ## Examples
 
 ```sh {.copy}

@@ -37,6 +37,10 @@ To remove more than one key, separate each key with a space.
 
 {{< include "_includes/params/insecure.md" >}}
 
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
+
 ## Examples
 
 Remove a key:

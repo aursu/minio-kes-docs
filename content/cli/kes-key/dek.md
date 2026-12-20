@@ -27,7 +27,7 @@ Avoid storing the plaintext value of a DEK on disk, as it allows decryption of d
 ## Syntax
 
 ```sh
-key key dek
+kes key dek                     \
         <name>                  \
         [<context>]             \
         [--insecure, -k]
@@ -43,13 +43,16 @@ key key dek
 
 _Optional_
 
-The context value to scope the request for a data encryption key.
-
-You create contexts in the `kubeconfig` file of a Kubernetes deployment to define a set of cluster, namespace, and user configuration to use.
+Base64-encoded associated data.
+KES binds it to the ciphertext: decrypting the ciphertext requires the same value.
 
 ### `--insecure, -k`
 
 {{< include "_includes/params/insecure.md" >}}
+
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
 
 ## Examples
 

@@ -7,7 +7,7 @@ tableOfContents: true
 ---
 
 {{< admonition title="Command deprecated" type="important" >}}
-The `kes identity ls` command has been deprecated as of KES release `2024-06-17T15-47-05Z`.
+The `kes key ls` command has been deprecated as of KES release `2024-06-17T15-47-05Z`.
 Use [`kes ls`]({{< relref "/cli/kes-ls/" >}}) instead.
 {{< /admonition >}}
 
@@ -34,7 +34,7 @@ kes key ls                  \
         [--color <string>]  \
         [--insecure, -k]    \
         [--json]            \
-        [<pattern>]
+        [<prefix>]
 ```
 
 ## Parameters
@@ -47,15 +47,21 @@ kes key ls                  \
 
 {{< include "_includes/params/insecure.md" >}}
 
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
+
 ### `--json`
 
 {{< include "_includes/params/json.md" >}}
 
-### `pattern`
+### `prefix`
 
 _Optional_
 
-A string surrounded by single quotes to match when listing keys.
+A prefix of the names to list.
+Without it, the command lists all names.
+The prefix is not a pattern: `*` matches only as the whole argument.
 
 ## Examples
 
@@ -68,5 +74,5 @@ kes key ls
 List cryptographic keys for the KES server that start with `my-key`.
 
 ```sh {.copy}
-kes key ls 'my-key*'
+kes key ls my-key
 ```

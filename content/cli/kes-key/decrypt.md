@@ -42,13 +42,15 @@ The encrypted text string to decrypt.
 
 _Optional_
 
-The context value to scope the request for a data encryption key.
-
-You create contexts in the `kubeconfig` file of a Kubernetes deployment to define a set of cluster, namespace, and user configuration to use.
+Base64-encoded associated data: the value given when the ciphertext was created.
 
 ### `--insecure, -k`
 
 {{< include "_includes/params/insecure.md" >}}
+
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
 
 ## Examples
 

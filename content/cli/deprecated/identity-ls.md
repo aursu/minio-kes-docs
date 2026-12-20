@@ -14,11 +14,9 @@ Use [`kes ls`]({{< relref "/cli/kes-ls/" >}}) instead.
 ## Overview
 
 List the identities for the KES server.
-If specified, list only the identities that match the specified pattern.
+If specified, list only the identities that start with the prefix.
 
-{{< admonition type="note">}}
-The `kes identity ls` command does not return admin identities.
-{{< /admonition >}}
+The list includes the admin identity.
 
 ## Syntax
 
@@ -27,7 +25,7 @@ kes identity ls                         \
              [--color <string>]         \
              [--insecure, -k]           \
              [--json]                   \
-             [pattern]
+             [<prefix>]
 ```
 
 ## Parameters
@@ -44,11 +42,13 @@ kes identity ls                         \
 
 {{< include "_includes/params/json.md" >}}
 
-### `pattern`
+### `prefix`
 
 _Optional_
 
-A string surrounded by single quotes to match when listing identities.
+A prefix of the names to list.
+Without it, the command lists all names.
+The prefix is not a pattern: `*` matches only as the whole argument.
 
 ## Examples
 
@@ -57,5 +57,5 @@ kes identity ls
 ```
 
 ```sh {.copy}
-kes identity ls 'b804befd'
+kes identity ls b804befd
 ```

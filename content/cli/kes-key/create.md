@@ -31,6 +31,10 @@ You may add multiple names to a single command to generate multiple keys.
 
 {{< include "_includes/params/insecure.md" >}}
 
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
+
 
 ## Examples
 
