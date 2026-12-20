@@ -18,8 +18,9 @@ admin:
 
 # The TLS configuration for the KES server. A KES server
 # accepts HTTP only over TLS (HTTPS). Therefore, a TLS
-# private key and public certificate must be specified,
-# either here as part of the config file or via CLI arguments.
+# private key and public certificate must be specified
+# here. The '--key' and '--cert' server flags are no longer
+# honored.
 tls:
   key:      ./server.key   # Path to the TLS private key
   cert:     ./server.cert  # Path to the TLS certificate
@@ -27,7 +28,10 @@ tls:
 
   # Specify how/whether the KES server verifies certificates presented
   # by clients. Valid values are "on" and "off". Defaults to off, which
-  # is recommended for most use cases.
+  # is recommended for most use cases: a client must still send a
+  # certificate, and its identity is checked against the policies, but
+  # the certificate chain is not verified. With "on", the server also
+  # verifies the client certificate against the CA certificates below.
   auth:     ""
   
   # An optional path to a file or directory containing X.509 certificate(s).
@@ -40,6 +44,9 @@ tls:
   # The TLS proxy configuration. A TLS proxy, like nginx, sits in
   # between a KES client and the KES server and usually acts as a
   # load balancer or common endpoint.
+  #
+  # Not supported in KES 2025-03-12T09-35-18Z.aursu.1: the server reads
+  # this section but does not use it. See the TLS Proxy page.
   # All connections from the KES client to the TLS proxy as well
   # the connections from the TLS proxy to the KES server must be
   # established over TLS.
@@ -93,8 +100,9 @@ tls:
 # requests from clients without a certificate. Instead of a TLS
 # error these clients will receive an HTTP error.
 #
-# Currently, authentication can only be disabled for the
-# following APIs:
+# The server applies skip_auth to any API path listed here,
+# including the key APIs. Only disable authentication for APIs
+# that expose no keys or secrets:
 #   - /v1/ready
 #   - /v1/status
 #   - /v1/metrics
@@ -108,9 +116,10 @@ api:
 # The (pre-defined) policy definitions.
 #
 # A policy must have an unique name (e.g my-app) and specifies which
-# server APIs can be accessed. An API path pattern is a glob pattern
-# of the following form:
-#   <API-version>/<API>/<operation>/[<argument-0>/<argument-1>/...]>
+# server APIs can be accessed. A rule is an API path of the form:
+#   <API-version>/<API>/<operation>/[<argument>]
+# A rule that ends with '*' matches every path with that prefix.
+# A '*' anywhere else is a literal character and matches nothing.
 #
 # Each KES server API has an unique path - for example, /v1/key/create/<key-name>.
 # A client request is allowed if and only if no deny pattern AND at least one
@@ -144,8 +153,8 @@ policy:
   my-app-ops:
     allow:
     - /v1/key/delete/my-app*
-    - /v1/policy/show/my-app
-    - /v1/identity/assign/my-app/*
+    - /v1/key/list/my-app*
+    - /v1/policy/describe/my-app
     identities:
     - 7ec8095a5308a535b72b35c7ccd4ce1d7c14af713acd22e2935a9d6e4fe18127
 
@@ -162,7 +171,9 @@ cache:
     # It determines how often "not frequently" used secret keys
     # must be fetched from the KMS.
     #
-    # If not set, KES will default to an expiry of 30 seconds.
+    # Always set it. In KES 2025-03-12T09-35-18Z.aursu.1, if it is
+    # not set, the server sets 'any' to 30s and does not evict
+    # unused keys.
     unused: 20s
     # Period after which any cache entries in the offline cache
     # are discarded.
@@ -178,45 +189,36 @@ cache:
 
 # The console logging configuration. In general, the KES server
 # distinguishes between (operational) errors and audit events.
-# By default, the KES server logs error events to STDERR but
-# does not log audit log events to STDOUT.
+# By default, the KES server logs error events to STDERR and
+# audit events to STDOUT, both at level INFO.
+#
+# Each value is a log level: DEBUG, INFO, WARN or ERROR.
+# "on" is the same as INFO, "off" disables the log, and an
+# empty value means INFO.
 #
 # The following log configuration only affects logging to console.
 log:
-  # Enable/Disable logging error events to STDERR. Valid values
-  # are "on" or "off". If not set the default is "on". If no error
-  # events should be logged to STDERR it has to be set explicitly
-  # to: "off".
+  # The level of error events logged to STDERR. To log no error
+  # events to STDERR, set it explicitly to: "off".
   error: on
 
-  # Enable/Disable logging audit events to STDOUT. Valid values
-  # are "on" and "off". If not set the default is "off".
-  # Logging audit events to STDOUT may flood your console since
-  # there will be one audit log event per request-response pair.
+  # The level of audit events logged to STDOUT. Logging audit
+  # events may flood your console since there will be one audit
+  # log event per request-response pair. To log no audit events
+  # to STDOUT, set it explicitly to: "off".
   #
-  # For tracing/monitoring audit logs take a look at the
-  # /v1/log/audit/trace API.
+  # Each audit event is one line of key=value pairs with the time,
+  # the API path, the client IP and identity, the HTTP response
+  # status code and the response time, for example:
+  # time=2026-12-20T16:23:27.205Z level=INFO msg="secret key 'minio-default-key' created" req.method=POST req.path=/v1/key/create/minio-default-key req.ip=127.0.0.1 req.identity=f4da7bea273124010be8036cbb5fa14759b693ab417c60b5dbf3db7771c4405c res.code=200 res.time=4.979215ms
   #
-  # Each audit event is a JSON object representing a request-response
-  # pair that contains the time, client identity, the API path, HTTP
-  # response status code etc.
-  # {
-  #   "time": "2006-01-02T15:04:05Z07:00",
-  #   "request": {
-  #     "ip":       "87.149.99.199",
-  #     "path":     "/v1/key/create/my-app-key",
-  #     "identity": "4067503933d4a78358f908a2df7ec14e554c612acf8a9d1aa29b7da4aa018ec9",
-  #   },
-  #   "response": {
-  #     "status": 200
-  #   }
-  # }
-  # The server will write such an audit log entry for every HTTP
-  # request-response pair - including invalid requests.
-  audit: off
+  # The /v1/log/audit and /v1/log/error APIs deliver no events in
+  # KES 2025-03-12T09-35-18Z.aursu.1.
+  audit: on
 
-# In the keys section, pre-defined keys can be specified. The KES
-# server will try to create the listed keys before startup.
+# The keys section lists pre-defined keys. The server reads it but
+# does not create the keys: the section has had no effect since
+# release 2023-10-24T20-26-51Z. Create keys with 'kes key create'.
 keys:
   - name: some-key-name 
   - name: another-key-name
@@ -224,9 +226,8 @@ keys:
 # The keystore section specifies which KMS - or in general key store - is
 # used to store and fetch encryption keys.
 # A KES server can only use one KMS / key store at the same time.
-# If no store is explicitly specified the server will use store
-# keys in-memory. In this case all keys are lost when the KES server
-# restarts.
+# The section is required: without a key store the server does not
+# start ("kesconf: no keystore specified").
 keystore:
   # Configuration for storing keys on the filesystem.
   # The path must be path to a directory. If it doesn't
@@ -277,8 +278,8 @@ keystore:
                      # If empty, the applications default group is used. 
       credentials:   # The Fortanix SDKMS access credentials
         key: ""      # The application's API key - for example: NWMyMWZlNzktZDRmZS00NDFhLWFjMzMtNjZmY2U0Y2ViMThhOnJWQlh0M1lZaDcxZC1NNnh4OGV2MWNQSDVVSEt1eXEyaURqMHRrRU1pZDg=
-      tls:           # The KeySecure client TLS configuration
-        ca: ""       # Path to one or more PEM-encoded CA certificates for verifying the Fortanix SDKMS TLS certificate. 
+      tls:           # The Fortanix SDKMS client TLS configuration
+        ca: ""       # Path to one or more PEM-encoded CA certificates for verifying the Fortanix SDKMS TLS certificate.
   aws:
     # The AWS SecretsManager key store. The server will store
     # secret keys at the AWS SecretsManager encrypted with
@@ -300,7 +301,6 @@ keystore:
       credentials:    # The authentication to access the KeySecure instance.
         token: ""     # The refresh token to obtain new short-lived authentication tokens.
         domain: ""    # The KeySecure domain for which the refresh token is valid. If empty, defaults to the root domain.
-        retry: 15s    # The time the KES server waits before it tries to re-authenticate after connection loss.
       tls:            # The KeySecure client TLS configuration
         ca: ""        # Path to one or more PEM-encoded CA certificates for verifying the KeySecure TLS certificate.
 

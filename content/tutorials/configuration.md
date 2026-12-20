@@ -25,20 +25,25 @@ From the command line, use the following environment variables to define the thr
 
 - The KES server endpoint:
   ```sh {.copy}
-  export KES_SERVER=https://127.0.0.1:7373
+  export MINIO_KES_SERVER=https://127.0.0.1:7373
   ```
 - The client X.509 certificate:
   ```sh {.copy}
-  export KES_CLIENT_CERT=$HOME/root.cert
+  export MINIO_KES_CERT_FILE=$HOME/client.crt
   ```
 - The private key that corresponds to the public key embedded in the certificate:
   ```sh {.copy}
-  export KES_CLIENT_KEY=$HOME/root.key
+  export MINIO_KES_KEY_FILE=$HOME/client.key
   ```
+
+The CLI also reads the older names `KES_SERVER`, `KES_CLIENT_CERT` and `KES_CLIENT_KEY`.
+See [Environment Variables]({{< relref "/concepts/environment-variables" >}}) for the order in which it reads them.
+
+If the server certificate is self-signed, pass `-k` (`--insecure`) to the CLI commands.
 
 ### SDK
 
-When using an SDK, provide a server endpoint and fetch the client's private key and certificate:
+When using the [Go SDK](https://pkg.go.dev/github.com/minio/kms-go/kes), provide a server endpoint and load the client's private key and certificate:
 
 ```Go {.copy}
 package main
@@ -47,21 +52,23 @@ import (
 	"crypto/tls"
 	"log"
 
-	"github.com/minio/kes"
+	"github.com/minio/kms-go/kes"
 )
 
 func main() {
 	const (
 		endpoint = "https://127.0.0.1:7373"
-		certFile = "./root.cert"
-		keyFile  = "./root.key"
+		certFile = "./client.crt"
+		keyFile  = "./client.key"
 	)
 	certificate, err := tls.LoadX509KeyPair(certFile, keyFile)
 	if err != nil {
 		log.Fatalln(err)
 	}
 
-	client := kes.NewClient(endpoint, certificate)
+	client := kes.NewClientWithConfig(endpoint, &tls.Config{
+		Certificates: []tls.Certificate{certificate},
+	})
 
 	// now use the client to perform operations...
 	_ = client
@@ -70,23 +77,27 @@ func main() {
 
 ## KES Server
 
-The KES server needs four pieces of information as a base configuration:
+The KES server reads its configuration from a YAML config file.
+The file must specify at least:
 
-1. TCP address (that is, an IP address and port) to listen for incoming requests
-2. X.509 certificate 
-3. A corresponding private key 
-4. A root identity. 
+1. An X.509 certificate (`tls.cert`)
+2. The corresponding private key (`tls.key`)
+3. The admin identity (`admin.identity`), or `disabled`
+4. A key store (`keystore`)
 
-You can specify these parameters with command line (CLI) flags or by a config file. 
-If you set a parameter in both the command line and in the config file, the command line setting takes precedence.
+The TCP address (an IP address and port) to listen on is optional.
+If neither the config file nor the `--addr` flag sets it, the KES server listens on all available network interfaces on port `7373`.
+The `--addr` flag takes precedence over the `address` field in the config file.
 
-If you do not specify the TCP address, the KES server listens on all available network interfaces on port `7373`.
-
-The following command starts a KES server listening on all network interfaces on port `7373` with the X.509 TLS certificate `server.crt`, the corresponding private key `server.key`, and the root identity taken from the environment variable `$ROOT_IDENTITY`:
+The following command starts a KES server with the config file `config.yml`:
 
 ```sh {.copy}
-kes server --cert server.crt --key private.key --root $ROOT_IDENTITY
+kes server --config config.yml
 ```
+
+The `--cert`, `--key` and `--auth` flags of earlier releases are no longer honored: the server prints a warning and ignores them.
+The `--root` flag no longer exists.
+Without a config file, only `kes server --dev` starts a server, with an in-memory key store for testing.
 
 ### Config File
 
@@ -94,7 +105,7 @@ Customize KES server behavior with a YAML config file.
 
 The config file is separated into various sections:
 
- - A general server configuration section including the server address and root identity.
+ - A general server configuration section including the server address and admin identity.
  - A [TLS section](#tls-configuration) to specify the server key/certificate and TLS proxy configuration.
  - An [API section](#api-configuration) to enable or disable authentication for specific endpoints.
  - A [policy section](#policy-configuration) to control who can perform various API operations.
@@ -117,8 +128,9 @@ See the separate [TLS Proxy page]({{< relref "concepts/tls-proxy" >}}) for more 
 
 #### API Configuration
 
-By default, KES requires a valid TLS certificate for all API calls.
+By default, KES requires a client certificate for all API calls.
 You can change this behavior for specific API endpoints to allow requests to the endpoints without a certificate.
+You can also change the timeout of an API endpoint.
 
 {{< admonition type="caution" >}}
 The default behavior of the KES API endpoints should be suitable for most situations.
@@ -130,12 +142,19 @@ However, the request must still include a certificate for KES to successfully pr
 
 This change means that on KES servers with at least one endpoint configured to disable authentication, clients do not receive a TLS error on failure, but an HTTP error instead.
 
-You can disable authentication for the following API endpoints:
+Each entry under `api` is an API path as listed in the [API overview]({{< relref "concepts/server-api.md#api-overview" >}}).
+Paths that take an argument end with `/`, for example `/v1/key/create/`.
+
+{{< admonition type="warning" >}}
+KES applies `skip_auth` to any API path you list, not only to the probes.
+With `skip_auth: true` on `/v1/key/create/`, any client that reaches the server can create keys without a certificate.
+Only disable authentication for endpoints that expose no keys or secrets:
 
 - `/v1/ready`
 - `/v1/status`
 - `/v1/metrics`
 - `/v1/api`
+{{< /admonition >}}
 
 For example, to skip authentication for the endpoints that allow readiness probes and status checks, add the following to the configuration file:
 
@@ -144,12 +163,12 @@ api:
   /v1/ready:
     skip_auth: true
     timeout:   15s
-  /v1/ready:
-    skip_auth: false
+  /v1/status:
+    skip_auth: true
     timeout:   15s
 ```
 
-See [link text]({{< relref "concepts/server-api.md" >}}) for information on the KES API.
+See the [Server API]({{< relref "concepts/server-api.md" >}}) page for information on the KES API.
 
 #### Cache Configuration
 
@@ -158,14 +177,21 @@ Use the cache configuration section to specify how the KES server should cache k
 ```yaml {.copy}
 cache:
   expiry:
-    any:    5m0s
-    unused: 20s
+    any:     5m0s
+    unused:  20s
+    offline: 0s
 ```
 
-Control how often the KES server has to fetch keys from the external KMS by specifying different expiry values for `any` cached key or `unused` cache keys. 
+Control how often the KES server has to fetch keys from the external KMS by specifying different expiry values for `any` cached key or `unused` cache keys.
 
-For example, `any: 5m0s` means that the KES server clears the in-memory cache every 5 min.
+For example, `any: 5m0s` means that a key stays in the cache for at most 5 minutes after the KES server fetched it.
 `unused: 20s` means that the KES server removes any key from the cache that has not been used within last 20 seconds.
+`offline` sets how long cached keys stay usable while the key store is unreachable; `0s` disables this offline cache.
+
+{{< admonition type="caution" >}}
+Always set `unused` together with `any`.
+In KES `2025-03-12T09-35-18Z.aursu.1`, when `unused` is not set, the server sets `any` to `30s`, whatever value you gave it, and does not evict unused keys.
+{{< /admonition >}}
 
 The choice of cache expiry values is a trade-off between security and performance. 
 By setting a value of `any: 1m0s`, the KES server has to communicate to the external KMS 5x more often compared to `any: 5m0s`.
@@ -183,8 +209,8 @@ The following values may help you make a decision.
 #### Logging Configuration
 
 Use the log configuration section to specify which log events write to `STDOUT` or `STDERR`.
-The KES server distinguishes error and audit log events. 
-By default, the server writes error events to `STDERR` but does not log audit events to `STDOUT`. 
+The KES server distinguishes error and audit log events.
+By default, the server writes error events to `STDERR` and audit events to `STDOUT`, both at level `INFO`.
 
 Usually, error events indicate that some configuration or operational error occurred. 
 For example, the KES Server logs an error event when fetching a key from the KMS fails for an unexpected reason.
@@ -194,14 +220,18 @@ The audit event describes the request-response pair and contains information abo
 
 ```yaml {.copy}
 log:
-  error: on  # To disable error logging to STDERR - explicitly set it to off
-  audit: off # To enable audit logging to STDOUT - explicitly set it to on
+  error: on   # To disable error logging to STDERR - explicitly set it to off
+  audit: off  # To disable audit logging to STDOUT - explicitly set it to off
 ```
 
-The `log` section **only** controls event logging to `STDOUT` and `STDERR`. 
-The KES server also provides audit and error log tracing through the API with [`/v1/log/audit/trace`]({{< relref "/concepts/server-api#audit-log" >}}) and [`/v1/log/error/trace`]({{< relref "/concepts/server-api#error-log" >}}).
+Each value is a log level: `DEBUG`, `INFO`, `WARN` or `ERROR`.
+`on` is the same as `INFO`, and `off` disables the log.
+An empty value means `INFO`.
 
-A client with sufficient permissions can subscribe to the audit or error log at any point in time.
+The `log` section **only** controls event logging to `STDOUT` and `STDERR`.
+The KES server also provides the [`/v1/log/audit`]({{< relref "/concepts/server-api#audit-log" >}}) and [`/v1/log/error`]({{< relref "/concepts/server-api#error-log" >}}) API endpoints.
+In KES `2025-03-12T09-35-18Z.aursu.1` these streams deliver no events; read the logs from `STDOUT` and `STDERR`.
+See [Logging]({{< relref "/concepts/logging" >}}).
 
 #### Policy Configuration
 
@@ -218,26 +248,28 @@ policy:
     - /v1/key/generate/my-key
     - /v1/key/decrypt/my-key
     deny:
-    - /v1/key/*/my-key-internal
+    - /v1/key/create/my-key-internal*
+    - /v1/key/generate/my-key-internal*
+    - /v1/key/decrypt/my-key-internal*
 ```
 
-A policy explicitly allows API operations with its API allow and deny rules. 
-Each rule is a [`glob`](https://en.wikipedia.org/wiki/Glob_(programming)) pattern.
-A client request must match **at least one** allow and **no** deny pattern. 
-Otherwise, the server rejects the request. 
+A policy explicitly allows API operations with its API allow and deny rules.
+Each rule is either an exact API path or, when it ends with `*`, a prefix: the rule matches every path that starts with the text before the `*`.
+A client request must match **at least one** allow and **no** deny rule.
+Otherwise, the server rejects the request.
 
 A KES server evaluates a policy as follows:
 
- 1. Evaluate all deny patterns. 
-    If any deny pattern matches, reject the request with a `prohibited by policy` error. 
- 2. Evaluate all allow patterns. 
-    If at least one allow pattern matches, then KES accepts the request.
- 3. If no allow pattern matches, reject the request with a `prohibited by policy` error.
+ 1. Evaluate all deny rules.
+    If any deny rule matches, reject the request with a `not authorized: insufficient permissions` error (HTTP 403).
+ 2. Evaluate all allow rules.
+    If at least one allow rule matches, then KES accepts the request.
+ 3. If no allow rule matches, reject the request with a `not authorized: insufficient permissions` error.
 
-It is not necessary to deny specific API operations. 
-Instead, only use deny rules for fine-grain access control. 
-The KES Server denies any API operation a policy does not not explicitly allow. 
-Explicit deny rules take precedence over allow rules. 
+It is not necessary to deny specific API operations.
+Instead, only use deny rules for fine-grain access control.
+The KES Server denies any API operation a policy does not explicitly allow.
+Explicit deny rules take precedence over allow rules.
 
 The policy `my-policy` discussed earlier grants access to the `/v1/key` API. 
 In particular, the policy allows three operations: `create`, `generate` and `decrypt`. 
@@ -250,11 +282,11 @@ Therefore, the `my-policy` policy has the following semantics:
 | `/v1/key/generate/my-key`    |    allow   | Request path matches 2nd policy path                       |
 | `/v1/key/create/my-key2`     |    deny    | `my-key2` does not match `my-key`                          |
 | `/v1/key/delete/my-key`      |    deny    | `delete` does not match `create`, `generate` nor `decrypt` |
-| `/v1/policy/write/my-policy` |    deny    | `policy` does not match `key`                              |
+| `/v1/policy/describe/my-policy` | deny   | `policy` does not match `key`                              |
 | `/v0/key/create/my-key`      |    deny    | `v0` does not match `v1`                                   |
 
-Specifying the exact request paths is quite inflexible. 
-Therefore, a policy path is a glob pattern. 
+Specifying the exact request paths is quite inflexible.
+Therefore, a rule that ends with `*` matches every path with that prefix.
 Let's adjust the `my-policy` policy as following:
 
 ```yaml {.copy}
@@ -266,7 +298,7 @@ policy:
     - /v1/key/decrypt/my-key*
     - /v1/key/delete/my-key
     deny:
-    - /v1/key/*/my-key-internal
+    - /v1/key/decrypt/my-key-internal*
 ```
 
 Now, the `my-policy` policy would have the following semantics:
@@ -280,19 +312,21 @@ Now, the `my-policy` policy would have the following semantics:
 | `/v1/key/delete/my-key2`          |    deny    | `delete/my-key2` does not match `delete/my-key` (No `*`)    |
 | `/v1/key/decrypt/my-key-internal` |    deny    | `decrypt/my-key-internal` is explicitly denied              |
 
-By using glob patterns the policy is quite flexible but still easy to read for humans. 
+By using prefix rules the policy is quite flexible but still easy to read for humans.
 
 For example:
  - `/v1/key/create/*`: Allow creating keys with arbitrary names.
- - `/v1/key/*/my-key`: Allow all key API operations (`create`, `generate`, ...) for the key `my-key`.
- - `/v1/key/*/*`: Allow all key API operations for any key.
+ - `/v1/key/create/my-key*`: Allow creating keys whose names start with `my-key`.
+ - `/v1/key/*`: Allow all key API operations (`create`, `generate`, `delete`, ...) for any key.
 
-For example, in the updated policy example above, the deny rule `/v1/key/*/my-key-internal` denies any API operation using the key `my-key-internal`.
+For example, in the updated policy example above, the deny rule `/v1/key/decrypt/my-key-internal*` denies decryption with the key `my-key-internal` and any key whose name starts with it.
 
-Note that a glob wildcard (`*` or `?`) only applies to the current path segment. 
-`/v1/key/*` and `/v1/key/*/*` are not identical. 
-The first rule allows arbitrary key API operations, but only for empty key names. 
-The second rule allows arbitrary key API operations for arbitrary keys.
+{{< admonition type="warning" >}}
+A `*` matches only at the end of a rule.
+Anywhere else it is a literal character, so a rule such as `/v1/key/*/my-key` or `/v1/key/*/*` matches no request.
+As an allow rule it grants nothing; as a deny rule it denies nothing.
+To deny an operation on a key, write one rule per operation, as in the example above.
+{{< /admonition >}}
 
 For more details, see the comprehensive list at the [server APIs page]({{< relref "concepts/server-api" >}}).
 
@@ -326,23 +360,28 @@ policy:
 ```
 
 {{< admonition type="note" >}}
-You must set all expected environment variables before starting the server.
-The server starts even if an environment variable is not present or does not contain a "valid" identity. 
+You must set all referenced environment variables before starting the server.
+If a referenced variable is not set, the server does not start and reports, for example, `kesconf: referenced env. variable 'MY_APP_IDENTITY' in line '11' not found`.
 {{< /admonition >}}
 
 
 #### Key Configuration
 
-Use the key configuration section to declare cryptographic keys that should exist *before* the KES server starts accepting requests. 
+{{< admonition type="warning" >}}
+The KES server reads the `keys` section but does not create the listed keys.
+The section has had no effect since release `2023-10-24T20-26-51Z`, and it has none in `2025-03-12T09-35-18Z.aursu.1`.
+Create keys with [`kes key create`]({{< relref "/cli/kes-key/create" >}}), or let the application create them: MinIO creates its default key `MINIO_KMS_KES_KEY_NAME` at startup.
+{{< /admonition >}}
 
-```yaml {.copy}
+The section has the following form:
+
+```yaml
 keys:
   - name: "my-key"
   - name: "my-key-2"
 ```
 
-At start, the KES server makes sure that the specified keys exist. 
-The KES Server tries to create any non-existing keys *before* it accepts client requests and exits if it fails to create a key.
+The server rejects a config file that lists the same key name twice.
 
 #### KMS Configuration
 
@@ -350,10 +389,11 @@ Use the KMS/key store configuration section to specify where the KES server stor
 This should be a KMS that provides a secure storage element or an encrypted key store. 
 However, for testing and development, you can store master keys in-memory or on the filesystem.
 
-If you do not specify a KMS/key store in the config file, the KES server creates master keys in memory. 
-This is only useful for testing or development setups, as all master keys are lost when you restart the server.
+The config file must specify a key store.
+Without one, the KES server does not start and reports `kesconf: no keystore specified`.
+Only the development server, `kes server --dev`, keeps keys in memory; it loses all keys when it stops.
 
-To create a persistent testing or development setup, specify a filesystem key store in the config file: 
+For a persistent testing or development setup, specify a filesystem key store in the config file:
 
 ```yaml {.copy}
 keystore:

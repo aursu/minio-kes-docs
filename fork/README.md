@@ -40,3 +40,4 @@ its Pages workflow builds this repository into `/minio/kes/`.
 | 06 | [MinIO KMS link, sitemap addresses, link check](notes/06-kms-link-sitemap.md) |
 | 07 | [the CLI pages against kes aursu.1](notes/07-cli-against-aursu1.md) |
 | 08 | [the concept pages against kes aursu.1](notes/08-concepts-against-aursu1.md) |
+| 09 | [the tutorials and the sample config against kes aursu.1](notes/09-tutorials-against-aursu1.md) |

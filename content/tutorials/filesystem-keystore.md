@@ -41,12 +41,32 @@ Remember to adjust the `tls` config section.
    The following command generates a new TLS private key (`private.key`) and a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1` and DNS name `localhost`: 
    
    ```sh
-   $ kes identity new --ip "127.0.0.1" localhost
-   
-     Private key:  private.key
-     Certificate:  public.crt
-     Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
+   $ kes identity new --ip "127.0.0.1" --key "private.key" --cert "public.crt" localhost
+
+   Your API key:
+
+      kes:v1:APhqSaZhEzzUduxtx9xkFnb4WcmpL0lswYCWHcBGaeSP
+
+   This is the only time it is shown. Keep it secret and secure!
+
+   Your Identity:
+
+      e8d137dabeed3cb823264140fa793a0cd5bcf6b478b9d0ddc5a34f3d3b86e9b6
+
+   The identity is not a secret. It can be shared. Any peer
+   needs this identity in order to verify your API key.
+
+   The generated TLS private key is stored at: private.key
+   The generated TLS certificate is stored at: public.crt
+
+   The identity can be computed again via:
+
+       kes identity of kes:v1:APhqSaZhEzzUduxtx9xkFnb4WcmpL0lswYCWHcBGaeSP
+       kes identity of public.crt
    ```
+
+   The certificate is valid for 30 days (`720h`).
+   Pass `--expiry`, for example `--expiry 8760h`, for a longer-lived test setup.
 2. Generate Client Credentials
 
    The client application needs credentials to access the KES server. 
@@ -54,19 +74,36 @@ Remember to adjust the `tls` config section.
 
    ```sh
    $ kes identity new --key=client.key --cert=client.crt MyApp
-   
-     Private key:  client.key
-     Certificate:  client.crt
-     Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+
+   Your API key:
+
+      kes:v1:AGRcgABYcIsLV4tGbF51iL8mq89vb2jsOsLZQ83t9H1I
+
+   This is the only time it is shown. Keep it secret and secure!
+
+   Your Identity:
+
+      5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55
+
+   The identity is not a secret. It can be shared. Any peer
+   needs this identity in order to verify your API key.
+
+   The generated TLS private key is stored at: client.key
+   The generated TLS certificate is stored at: client.crt
+
+   The identity can be computed again via:
+
+       kes identity of kes:v1:AGRcgABYcIsLV4tGbF51iL8mq89vb2jsOsLZQ83t9H1I
+       kes identity of client.crt
    ```
-   
-   The identity `02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b` is a unique fingerprint of the public key in `client.crt`.
+
+   The identity `5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55` is a unique fingerprint of the public key in `client.crt`.
    You can re-compute the fingerprint at anytime:
-   
+
    ```sh
    $ kes identity of client.crt
-   
-     Identity:  02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+
+   5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55
    ```
 
 3. Configure KES Server
@@ -91,7 +128,7 @@ Remember to adjust the `tls` config section.
        - /v1/key/generate/my-key*
        - /v1/key/decrypt/my-key*
        identities:
-       - 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # Use the identity of your client.crt
+       - 5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55 # Use the identity of your client.crt
       
    keystore:
      fs:
@@ -101,36 +138,31 @@ Remember to adjust the `tls` config section.
 4. Start KES Server
    
    ```sh  {.copy}
-   kes server --config config.yml --auth off
+   kes server --config config.yml
    ```
-   
+
    {{< admonition title="Linux Swap Protection" type="tip" >}}
 
-   In Linux environments, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall to prevent the OS from writing in-memory data to disk (swapping). 
-   This prevents leaking sensitive data.
-   
-   Use the following command to allow KES to use the `mlock` syscall without running with `root` privileges:
+   On Linux, the KES server calls [`mlockall`](https://man7.org/linux/man-pages/man2/mlock.2.html) at startup.
+   This prevents the OS from writing in-memory data to disk (swapping).
+   There is no flag for it: the call succeeds when the process runs as `root` or holds the `CAP_IPC_LOCK` capability.
+
+   Use the following command to let KES lock its memory without running as `root`:
 
    ```sh {.copy}
    sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
-   ```
-
-   Start a KES server instance with memory protection:
-   
-   ``` {.copy}
-   kes server --config config.yml --auth off --mlock
    ```
    {{< /admonition >}}
 
 
 ## KES CLI Access
 
-1. Set `KES_SERVER` endpoint
+1. Set the KES server endpoint
 
-   This variable tells the KES CLI which KES server to access.
+   `MINIO_KES_SERVER` tells the KES CLI which KES server to access.
 
    ```sh {.copy}
-   export KES_SERVER=https://127.0.0.1:7373
+   export MINIO_KES_SERVER=https://127.0.0.1:7373
    ```
 
 2. Use Client Credentials
@@ -138,18 +170,23 @@ Remember to adjust the `tls` config section.
    These variables tell the KES CLI which credentials to use to access to a KES server.
 
    ```sh {.copy}
-   export KES_CLIENT_CERT=client.crt
+   export MINIO_KES_CERT_FILE=client.crt
    ```
    ```sh {.copy}
-   export KES_CLIENT_KEY=client.key
+   export MINIO_KES_KEY_FILE=client.key
    ```
+
+   The CLI also reads the older names `KES_SERVER`, `KES_CLIENT_CERT` and `KES_CLIENT_KEY`.
+   See [Environment Variables]({{< relref "/concepts/environment-variables" >}}).
 
 3. Perform Operations
 
    Perform any API operation that is allowed based on the assigned policy. 
    
    {{< admonition type="note" >}}
-   When running KES locally for testing purpose, use the `-k` or `--insecure` flag to generate a new key or data encryption key
+   The server certificate in this guide is self-signed, so the CLI cannot verify it.
+   Pass `-k` (`--insecure`) to skip the verification.
+   Without it, the CLI fails with `x509: certificate signed by unknown authority`.
    {{< /admonition >}}
    
    For example we can create a key:
@@ -160,15 +197,12 @@ Remember to adjust the `tls` config section.
    
    Then, we can use that key to generate a new data encryption key:
    
-   ```sh {.copy}
-   kes key dek my-key-1 -k
-   {
-     plaintext : UGgcVBgyQYwxKzve7UJNV5x8aTiPJFoR+s828reNjh0=
-     ciphertext: eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaWQiOiIxMTc1ZjJjNDMyMjNjNjNmNjY1MDk5ZDExNmU3Yzc4NCIsIml2IjoiVHBtbHpWTDh5a2t4VVREV1RSTU5Tdz09Iiwibm9uY2UiOiJkeGl0R3A3bFB6S21rTE5HIiwiYnl0ZXMiOiJaaWdobEZrTUFuVVBWSG0wZDhSYUNBY3pnRWRsQzJqWFhCK1YxaWl2MXdnYjhBRytuTWx0Y3BGK0RtV1VoNkZaIn0=
-   }
-   ```  
+   ```sh
+   $ kes key dek my-key-1 -k
+   {"plaintext":"iVf3PEP8aQ9uROaUuSnkDuLgc3jfdSeq1s7nzNlB0hk=","ciphertext":"rVwHU1O540L18hA9RYaBaNm1vJoJy90BuTno5fer/2JCv6faEa8o/aqHKSV2V6Ja6P8DIa8ykP+RsOnhpib8IjYzEg46jnrwatk0ng=="}
+   ```
 
 ## References
 
-- [**Server API Doc**]({{< relref "Server-API" >}})
-- [**Go SDK Doc**](https://pkg.go.dev/github.com/minio/kes)
+- [**Server API Doc**]({{< relref "server-api" >}})
+- [**Go SDK Doc**](https://pkg.go.dev/github.com/minio/kms-go/kes)

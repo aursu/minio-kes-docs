@@ -32,8 +32,8 @@ useradd kes -s /sbin/nologin
 ```
 
 {{< admonition type="note">}}
-If you choose a different user and group name than `kes`, update the `kes.service` file.  
-The `kes` user needs to have read access for the `/etc/kes/` directory.
+If you choose a different user and group name than `kes`, update the `kes.service` file.
+The `kes` user needs read access to the `/etc/kes/` directory and write access to the key store directory, `/etc/kes/keys` in the example below.
 {{< /admonition >}}
  
 ## Configuration
@@ -69,6 +69,9 @@ keystore:
     path: ./keys # Choose a directory for the secret keys
 ```
 
+The policy reads the identity from the environment variable `APP_IDENTITY`.
+The server does not start if a referenced variable is not set, so set it in the service file, for example with `Environment=APP_IDENTITY=<identity>` in the `[Service]` section, or write the identity into the config file.
+
 ## systemd Service
 
 Create the `systemd` service by creating a `kes.service` file under `/etc/systemd/system`
@@ -88,7 +91,7 @@ User=kes
 Group=kes
 ProtectProc=invisible
 
-ExecStart=/usr/local/bin/kes server --config=/etc/kes/config.yaml
+ExecStart=/usr/local/bin/kes server --config=/etc/kes/config.yml
 
 # Let systemd restart this service always
 Restart=always
