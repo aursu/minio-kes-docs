@@ -37,12 +37,32 @@ For production use, choose any supported KMS implementation that meets your requ
    The following command generates a new TLS private key (`private.key`) and a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1` and DNS name `localhost`: 
    
    ```sh
-   $ kes identity new --ip "127.0.0.1" localhost
-   
-     Private key:  private.key
-     Certificate:  public.crt
-     Identity:     2e897f99a779cf5dd147e58de0fe55a494f546f4dcae8bc9e5426d2b5cd35680
+   $ kes identity new --ip "127.0.0.1" --key "private.key" --cert "public.crt" localhost
+
+   Your API key:
+
+      kes:v1:APhqSaZhEzzUduxtx9xkFnb4WcmpL0lswYCWHcBGaeSP
+
+   This is the only time it is shown. Keep it secret and secure!
+
+   Your Identity:
+
+      e8d137dabeed3cb823264140fa793a0cd5bcf6b478b9d0ddc5a34f3d3b86e9b6
+
+   The identity is not a secret. It can be shared. Any peer
+   needs this identity in order to verify your API key.
+
+   The generated TLS private key is stored at: private.key
+   The generated TLS certificate is stored at: public.crt
+
+   The identity can be computed again via:
+
+       kes identity of kes:v1:APhqSaZhEzzUduxtx9xkFnb4WcmpL0lswYCWHcBGaeSP
+       kes identity of public.crt
    ```
+
+   The certificate is valid for 30 days (`720h`).
+   Pass `--expiry`, for example `--expiry 8760h`, for a longer-lived test setup.
    
    {{< admonition title="Existing Key & Certificate" type="note" >}}
    If you already have a TLS private key & certificate, such as from a WebPKI or internal Certificate Authority, you can use them instead. 
@@ -52,25 +72,42 @@ For production use, choose any supported KMS implementation that meets your requ
 2. Generate MinIO Credentials
 
    MinIO needs credentials to access the KES server. 
-   The following command generates a hashed identity from a provided TLS private/public key pair:
+   The following command generates a TLS private key and certificate for MinIO and prints their identity:
    
    ```sh
    $ kes identity new --key=client.key --cert=client.crt MinIO
-   
-     Private key:  client.key
-     Certificate:  client.crt
-     Identity:     02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+
+   Your API key:
+
+      kes:v1:AGRcgABYcIsLV4tGbF51iL8mq89vb2jsOsLZQ83t9H1I
+
+   This is the only time it is shown. Keep it secret and secure!
+
+   Your Identity:
+
+      5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55
+
+   The identity is not a secret. It can be shared. Any peer
+   needs this identity in order to verify your API key.
+
+   The generated TLS private key is stored at: client.key
+   The generated TLS certificate is stored at: client.crt
+
+   The identity can be computed again via:
+
+       kes identity of kes:v1:AGRcgABYcIsLV4tGbF51iL8mq89vb2jsOsLZQ83t9H1I
+       kes identity of client.crt
    ```
-   
-   The identity `02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b` is a unique fingerprint of the public key in `client.crt`.
-   Use this API key identity to validate the MinIO client to the KES server.
+
+   The identity `5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55` is a unique fingerprint of the public key in `client.crt`.
+   Use this identity in the KES policy for MinIO.
 
    You can re-compute the identity from the same certificate at any time:
-   
+
    ```sh
    $ kes identity of client.crt
-   
-     Identity:  02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b
+
+   5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55
    ```
 
 3. Configure KES Server
@@ -98,7 +135,7 @@ For production use, choose any supported KMS implementation that meets your requ
        - /v1/key/generate/minio-*
        - /v1/key/decrypt/minio-*
        identities:
-       - 02ef5321ca409dbc7b10e7e8ee44d1c3b91e4bf6e2198befdebee6312745267b # Use the identity of your client.crt
+       - 5d257491ab5d349fd8184448b7810057da44677d1530f1b83c6f9835a9cd5a55 # Use the identity of your client.crt
       
    keystore:
      fs:
@@ -108,24 +145,19 @@ For production use, choose any supported KMS implementation that meets your requ
 4. Start KES Server
 
    ```sh  {.copy}
-   kes server --config config.yml --auth off
+   kes server --config config.yml
    ```
-   
+
    {{< admonition title="Linux Swap Protection" type="tip" >}}
 
-   In Linux environments, KES can use the [`mlock`](http://man7.org/linux/man-pages/man2/mlock.2.html) syscall to prevent the OS from writing in-memory data to disk (swapping). 
-   This prevents leaking sensitive data.
-   
-   Use the following command to allow KES to use the `mlock` syscall without running with `root` privileges:
+   On Linux, the KES server calls [`mlockall`](https://man7.org/linux/man-pages/man2/mlock.2.html) at startup.
+   This prevents the OS from writing in-memory data to disk (swapping).
+   There is no flag for it: the call succeeds when the process runs as `root` or holds the `CAP_IPC_LOCK` capability.
+
+   Use the following command to let KES lock its memory without running as `root`:
 
    ```sh {.copy}
    sudo setcap cap_ipc_lock=+ep $(readlink -f $(which kes))
-   ```
-
-   Start a KES server instance with memory protection:
-   
-   ``` {.copy}
-   kes server --config config.yml --auth off --mlock
    ```
    {{< /admonition >}}
 
@@ -138,8 +170,6 @@ The environment variables defined in steps 2-6 below can be defined as part of t
    You can either download a [static binary](https://aursu.github.io/downloads/) or follow the [MinIO Quickstart Guide](https://aursu.github.io/minio/operations/deployments/baremetal-deploy-minio-server.html).
 
    For more detailed instructions on setting up a MinIO Server on other topologies, such as with multiple drives or multiple nodes, see the [installation documentation](https://aursu.github.io/minio/operations/deployments/baremetal-deploy-minio-on-ubuntu-linux.html).
-
-   Select the tab for your operating system for an OS-specific quickstart.
 
 2. Set `MINIO_KMS_KES_ENDPOINT`
 
@@ -177,7 +207,7 @@ The environment variables defined in steps 2-6 below can be defined as part of t
  
    *This step is optional if the KES server uses a certificate issued by a trusted Certificate Authority.*
 
-   When using self-signed certificates, MinIO cannot verify the the KES server certificate. 
+   When using self-signed certificates, MinIO cannot verify the KES server certificate.
    This environment variable establishes the trust relationship manually. 
    
    ```sh {.copy}
@@ -235,4 +265,4 @@ This can be done with the [MinIO Client](https://aursu.github.io/minio/reference
 
 - [MinIO Encryption](https://aursu.github.io/minio/operations/server-side-encryption.html)
 - [Server API Doc]({{< relref "server-api" >}})
-- [Go SDK Doc](https://pkg.go.dev/github.com/minio/kes)
+- [Go SDK Doc](https://pkg.go.dev/github.com/minio/kms-go/kes)
