@@ -38,9 +38,19 @@ MinIO uses this key for the following:
 ## `MINIO_KES_SERVER`
 
 The server endpoint a client uses to connect to KES.
-If not defined, the value defaults to `127.0.0.1:7373`.
+If not defined, the `kes` command line tool uses `KES_SERVER`, then `MINIO_KMS_KES_ENDPOINT`, and defaults to `127.0.0.1:7373`.
 
 
 ## `MINIO_KES_API_KEY`
 
 The API key a client uses to authenticate to the KES server.
+
+## `MINIO_KES_KEY_FILE`
+
+The private key of the client certificate in `MINIO_KES_CERT_FILE`, for a client that authenticates with a certificate instead of an API key.
+If not defined, the `kes` command line tool uses `KES_CLIENT_KEY`, then `MINIO_KES_CLIENT_KEY`.
+
+## `MINIO_KES_CERT_FILE`
+
+The client certificate the `kes` command line tool presents to the KES server, for a client that authenticates with a certificate instead of an API key.
+If not defined, the tool uses `KES_CLIENT_CERT`, then `MINIO_KES_CLIENT_CERT`.

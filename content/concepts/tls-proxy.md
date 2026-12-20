@@ -16,6 +16,12 @@ This guide explains some Transport Layer Security (TLS) proxy concepts and how t
                    +----------------------------------------+
 ```
 
+{{< admonition title="Not supported in KES aursu.1" type="warning" >}}
+KES `2025-03-12T09-35-18Z.aursu.1` reads the `tls.proxy` section of the configuration file but does not use it: since upstream release `2023-11-09T17-35-47Z`, the server identifies every request by the certificate of the TLS connection.
+Behind a TLS proxy, every request comes with the proxy's identity, and the forwarded client certificate is ignored.
+Requests through the proxy fail with `not authorized: insufficient permissions` unless the proxy's own identity is allowed to make them.
+{{< /admonition >}}
+
 ## TLS Proxy Basics
 
 Use a TLS proxy to provide one common TLS endpoint for one or multiple services. 
@@ -36,9 +42,9 @@ Running a TLS proxy between your KES clients and KES servers has some pros and c
  + The TLS proxy isolates the public-, client-facing part of your infrastructure from the internal part to some extent.
 
 ### Cons
- - The TLS proxy can act as any KES identity - including `root`, if not disabled. 
+ - The TLS proxy can act as any KES identity - including the admin identity, if not disabled.
    It is very important to configure your TLS proxy securely and keep it up to date. 
-   For more information take a look at the [Security Implications](#Security-Implications) and [Best Practices](#Best-Practices) sections below.
+   For more information take a look at the [Security Implications](#security-implications) and [Best Practices](#best-practices) sections below.
  - TLS proxies add additional overhead due to an additional TLS handshake. 
    However, modern TLS proxies make this additional overhead negligible for the user.
 
@@ -59,33 +65,22 @@ Consider a scenario where client `A` connects to the TLS proxy and presents its 
 In this scenario, the proxy could lie to the KES server and forward the certificate of client `B`. 
 The KES server has no way to verify whether the TLS proxy is telling the truth about which client has made the request.
 The KES server would assume that client `B` made the request and apply whatever policy is associated with `B`. 
-The TLS proxy can also act as the `root` identity by forwarding the certificate of `root` and perform arbitrary operations unless the `root` identity has been disabled.
+The TLS proxy can also act as the admin identity by forwarding the admin's certificate and perform arbitrary operations unless the admin identity has been disabled.
 
 ### Mitigation
 
 Because of these possibilities, the TLS proxy must be a trusted component of the system.
-You must configure and properly manage thr proxy to mitigate these risks.
+You must configure and properly manage the proxy to mitigate these risks.
 
 ## Best Practices
 
-The [Security Implications](#Security-Implications) explained above require some best practice settings, particularly in production environments.
-
-In general, identities cannot assign themselves to policies. 
-For example identity `A` cannot assign `A` to a policy (no self-assignment). 
-
-However, a malicious TLS proxy can circumvent this.
-If there are two identities (`A` and `B`) where `A` can create a policy and `B` can assign `A` to a policy.
-The TLS proxy could first use `A` to create a policy that has excessive permissions and then use `B` to assign `A` to this new policy.
-Now, the malicious proxy could again act as `A` and perform whatever operation it has granted itself access to.
+The [Security Implications](#security-implications) explained above require some best practice settings, particularly in production environments.
 
 We suggest at least the following actions for such environments.
 
 On KES servers that accept requests from TLS proxies:
-- Disable the `root` identity with either of the following options.
-  - Set the `root` entry in the config file for those servers to `_`.
-  - Pass the flag `--root=_` when you start the server.
-- Do not grant any identity  access to dangerous operations like `/v1/key/delete/<key-name>`. 
-  In particular, consider the `/v1/policy/write/<policy-name>` API dangerous.
+- Disable the admin identity: set `admin.identity` in the config file for those servers to `_` or `disabled`.
+- Do not grant any identity access to dangerous operations like `/v1/key/delete/<key-name>`.
 - Only connect KES servers to TLS proxies that have to serve client/application requests. 
   For routine management tasks, such as deleting a key, consider setting up a dedicated KES server only for the team that performs those tasks.
   Connect the management server to the same key store as the other servers, but do not place the management KES server behind the TLS proxy configuration.
@@ -100,7 +95,8 @@ The following NGINX configuration template routes client requests to `https://yo
 
 ```nginx {.copy}
 server {
-    listen         443 ssl http2;
+    listen         443 ssl;
+    http2          on;
     server_name    your.domain.com;
 
     proxy_buffering off;
@@ -139,10 +135,10 @@ server {
 
        # This requires that the KES server presents a certificate
        # signed by a (public or internal) CA that is trusted by nginx.
-       # For testing/development purposes you may set this to "grpc_ssl_verify off". 
+       # For testing/development purposes you may set this to "proxy_ssl_verify off".
        proxy_ssl_verify       on;
 
-       # KES requires TLSv1.3.
+       # KES accepts TLS 1.2 and TLS 1.3.
        proxy_ssl_protocols    TLSv1.3;
 
        # The nginx client certificate used to authenticate nginx
@@ -165,7 +161,7 @@ server {
 
 #### Update the KES Configuration
 
-You must add the NGINX identify to the list of TLS proxies on the KES server.
+You must add the NGINX identity to the list of TLS proxies on the KES server.
 
 1. Obtain the identity of NGINX:
    
@@ -192,7 +188,7 @@ You must add the NGINX identify to the list of TLS proxies on the KES server.
          cert: X-Tls-Client-Cert
    ```
 
-3. Restart the KES server. 
+3. Restart the KES server, or send it `SIGHUP`.
 4. Verify that you can reach the KES server through NGINX 
 
    - Point the KES CLI client to your NGINX endpoint.
@@ -200,7 +196,7 @@ You must add the NGINX identify to the list of TLS proxies on the KES server.
      To set the environment variable, use the following command, replacing your-domain.com with the address for your NGINX endpoint.
 
      ```sh {.copy}
-     export KES_SERVER=https://your-domain.com
+     export MINIO_KES_SERVER=https://your-domain.com
      ```
 
    - Perform an operation your identity has authorization to perform.
@@ -208,10 +204,10 @@ You must add the NGINX identify to the list of TLS proxies on the KES server.
      For example, to list all policies:
 
      ```sh {.copy}
-     kes policy list -k
+     kes ls --policy -k
      ```
 
      You can only perform operations if the policy attached to your identity allows them.
-     If you act as the `root` identity because you have set `KES_CLIENT_TLS_CERT_FILE` to the root certificate file, then you should be able to perform any operation. 
-     If you act as another identity that does not have the policy permission to list all policies then the KES server will reject the request with a `prohibited by policy` error.
+     If you act as the admin identity because you have set `MINIO_KES_CERT_FILE` and `MINIO_KES_KEY_FILE` to the admin's certificate and private key, then you should be able to perform any operation.
+     If you act as another identity that does not have the policy permission to list all policies then the KES server will reject the request with a `not authorized: insufficient permissions` error.
      

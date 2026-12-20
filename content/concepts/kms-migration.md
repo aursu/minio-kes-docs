@@ -66,14 +66,14 @@ To minimize the risk of errors during the migration process, follow these best p
    ```sh {.copy}
    kes server --config <your-config-file.yml>
    ```
-4. If your user permissions allow [listing keys]({{< relref "/concepts/server-api#list-keys" >}}) or you have `root` access, you can list the keys that should be migrated via:
- 
-   ```sh {.copy}
-   export KES_SERVER=https://<KES-endpoint>
-   export KES_CLIENT_KEY=<your-private-key>
-   export KES_CLIENT_CERT=<your-certificate>
+4. If your user permissions allow [listing keys]({{< relref "/concepts/server-api#list-keys" >}}) or you have admin access, you can list the keys that should be migrated via:
 
-   kes key list
+   ```sh {.copy}
+   export MINIO_KES_SERVER=https://<KES-endpoint>
+   export MINIO_KES_KEY_FILE=<your-private-key>
+   export MINIO_KES_CERT_FILE=<your-certificate>
+
+   kes ls
    ```
    
    **Tip:** You can also list the keys at the target KMS by specifying the environment variables for the KES server connected to the target KMS. 
@@ -88,7 +88,7 @@ To minimize the risk of errors during the migration process, follow these best p
 The following command migrates all keys from the source server to the target server.
 
 ```sh {.copy}
-kes migrate --from <source.yml> --target <target.yml>
+kes migrate --from <source.yml> --to <target.yml>
 ```
 
 #### Migrate Some Master Keys
@@ -97,13 +97,13 @@ To migrate a subset of all master keys, specify a pattern.
 Only master keys that match the pattern migrate.
 
 ```sh {.copy}
-kes migrate --from <source.yml> --target <target.yml> <pattern>
+kes migrate --from <source.yml> --to <target.yml> '<pattern>'
 ```
 
 For example:
 
 ```sh {.copy}
-kes migrate --from source.yml --target target.yml my-key*
+kes migrate --from source.yml --to target.yml 'my-key*'
 ```
    
 #### Migrate a Single Key
@@ -111,13 +111,13 @@ kes migrate --from source.yml --target target.yml my-key*
 To migrate a single master key, specify the key name.
 
 ```sh {.copy}
-kes migrate --from <source.yml> --target <target.yml> <key-name>
+kes migrate --from <source.yml> --to <target.yml> <key-name>
 ```
 
 For example: 
 
 ```sh {.copy}
-kes migrate --from source.yml --target target.yml my-master-key
+kes migrate --from source.yml --to target.yml my-master-key
 ```
 
 ## Behavior 
@@ -151,4 +151,4 @@ Only use `--merge` when repeating a migration attempt or doing the migration in 
 Before performing a live migration, consider getting assistance for this critical procedure.
 
 1. Practice first using two local [KES + FS deployments]({{< relref "/tutorials/filesystem-keystore" >}}) 
-2. [Contact us](mailto:hello@min.io?subj=KES migration)
+2. Ask in the [issues of aursu/minio-kes](https://github.com/aursu/minio-kes/issues)

@@ -15,21 +15,15 @@ The KES server produces two different kinds of logs.
 
 The KES server writes an error log event whenever it encounters an unexpected error.
 For example, when it detects corrupted backend data.
-
-```
-2022/02/18 17:19:47 http: failed to reload certificate "/etc/kes/public.crt": permission denied
-```
-
-The only exception is unexpected errors at the the [metrics API]({{< relref "server-api.md#metrics">}}) endpoint. 
-Otherwise, querying the KES server metrics would change the metrics. 
+Each event is one line of `key=value` pairs, as in the audit log below.
 
 ## Audit Logs
 
 The KES server also produces an audit log stream. 
 The audit log contains one log entry for each server API operation.
 
-```json
-{"time":"2020-03-24T12:37:33Z","request":{"path":"/v1/key/create/my-key","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":12106}}
+```
+time=2026-12-20T11:31:13.563Z level=INFO msg="secret key 'a1' created" req.method=PUT req.path=/v1/key/create/a1 req.ip=127.0.0.1 req.identity=d0952abb79d97efaf0a00cef791b4a803a875689f4db8959cf97c4952fcab1ee res.code=200 res.time=201.62µs
 ```
 
 {{< admonition type="caution">}}
@@ -39,10 +33,11 @@ Otherwise, querying the KES server metrics would change the metrics.
 
 ## Configuration Options
 
-The KES server can write error log events to `STDERR` and audit log events to `STDOUT`.
+The KES server writes error log events to `STDERR` and audit log events to `STDOUT`.
+By default, it writes both, at level `INFO`.
 
-By default, the KES server writes error events to `STDERR` but does _not_ write audit events to `STDOUT`.
-This behavior can be changed in the KES server [configuration file]({{< relref "/tutorials/configuration.md#logging-configuration" >}}).
+The `log.error` and `log.audit` entries of the KES server [configuration file]({{< relref "/tutorials/configuration.md#logging-configuration" >}}) set the level of each log: `DEBUG`, `INFO`, `WARN` or `ERROR`.
+`on` is the same as `INFO`; `off` turns the log off.
 
 The KES CLI can subscribe to the server log API and pretty-print the log events:
 
@@ -50,11 +45,16 @@ The KES CLI can subscribe to the server log API and pretty-print the log events:
 
 ## Logs by API
 
-KES exposes error and audit logs as part of its [API]({{< relref "Server-API#log-api" >}}).
+KES exposes error and audit logs as part of its [API]({{< relref "server-api.md#log-api" >}}).
 KES clients can connect to the error or audit log stream and obtain new log events remotely via the `kes log` command.
+
+{{< admonition type="caution" >}}
+In KES `2025-03-12T09-35-18Z.aursu.1`, the log streams of the API, and so `kes log`, deliver no events.
+Read the logs from the server's `STDOUT` and `STDERR`, for example with `journalctl -u kes`.
+{{< /admonition >}}
 
 
 ## References
 
  - [Server API Doc]({{< relref "server-api.md" >}})
- - [Go SDK Doc](https://pkg.go.dev/github.com/minio/kes)
+ - [Go SDK Doc](https://pkg.go.dev/github.com/minio/kms-go/kes)
