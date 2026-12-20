@@ -18,11 +18,11 @@ Use the following steps to get started monitoring KES with Prometheus.
 
    ```sh {.copy}
    $ kes identity new --key client.key --cert client.crt prometheus
-
-     Private key:  client.key
-     Certificate:  client.crt
-     Identity:     2169daa644eb18b41d85214a20f7272d449e85ef4f1bf3e2609fbe3fa7ca00cd
    ```
+
+   The command prints the identity of the new certificate, for example `2169daa644eb18b41d85214a20f7272d449e85ef4f1bf3e2609fbe3fa7ca00cd`,
+   and stores the private key and the certificate in `client.key` and `client.crt`.
+   Without `--expiry`, the certificate is valid for 30 days (`720h`): renew it before it expires.
 
 2. Create KES Policy
 
@@ -37,7 +37,7 @@ Use the following steps to get started monitoring KES with Prometheus.
        - 2169daa644eb18b41d85214a20f7272d449e85ef4f1bf3e2609fbe3fa7ca00cd # Use the identity of your client.crt
    ```
    {{< admonition type="note" >}}
-   Restart the KES server after modifying the configuration file.
+   Restart the KES server, or send it `SIGHUP`, after modifying the configuration file.
    {{< /admonition >}}
 
 3. Create Prometheus Scrape Config
@@ -75,4 +75,4 @@ See the JSON file on [GitHub](https://github.com/aursu/minio-kes/blob/fork/examp
 ## References
 
  - [Server API Doc]({{< relref "server-api.md" >}})
- - [Go SDK Doc](https://pkg.go.dev/github.com/minio/kes)
+ - [Go SDK Doc](https://pkg.go.dev/github.com/minio/kms-go/kes)

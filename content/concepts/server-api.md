@@ -25,25 +25,26 @@ For a server with a self-signed certificate, such as the one of [Getting Started
 | [**API**](#Version)                                     |                                                             |
 |:--------------------------------------------------------|:------------------------------------------------------------|
 | [`/version`](#version)                                  | Get version information.                                    |
-| [`/ready`](#ready)                                      | Return KES server readiness.                                |
+| [`/v1/ready`](#ready)                                   | Return KES server readiness.                                |
 | [`/v1/api`](#api)                                       | Get a list of supported API endpoints.                      |
 | [`/v1/metrics`](#metrics)                               | Get server metrics in the Prometheus exposition format.     |
 | [`/v1/status`](#status)                                 | Get server status information.                              |
 | [**Key API**](#key-api)                                 |                                                             |
 | [`/v1/key/create`](#create-key)                         | Create a new cryptographic key.                             |
 | [`/v1/key/import`](#import-key)                         | Import a cryptographic key.                                 |
+| [`/v1/key/describe`](#describe-key)                     | Fetch information about a cryptographic key.                |
 | [`/v1/key/delete`](#delete-key)                         | Delete a cryptographic key.                                 |
 | [`/v1/key/list`](#list-keys)                            | List cryptographic keys.                                    |
 | [`/v1/key/generate`](#generate-key)                     | Generate a new plain/encrypted data encryption key pair.    |
 | [`/v1/key/encrypt`](#encrypt-key)                       | Encrypt a (small) plaintext with a key.                     |
 | [`/v1/key/decrypt`](#decrypt-key)                       | Decrypt a (small) ciphertext with a key.                    |
-| [`/v1/key/hmac`](#hmac)                                 | 
+| [`/v1/key/hmac`](#hmac)                                 | Compute an HMAC of a message with a key.                    |
 | [**Policy API**](#Policy-API)                           |                                                             |
 | [`/v1/policy/describe`](#describe-policy)               | Fetch information about a policy.                           |
 | [`/v1/policy/read`](#read-policy)                       | Fetch a policy.                                             |
 | [`/v1/policy/list`](#list-policy)                       | List policies.                                              |
 | [**Identity API**](#identity-api)                       |                                                             |
-| [`/v1/identity/describe`](#describe-odentity)           | Fetch information about an identity.                        |
+| [`/v1/identity/describe`](#describe-identity)           |Fetch information about an identity.                        |
 | [`/v1/identity/self/describe`](#self-describe-identity) | Fetch information about the identity issuing the request.   |
 | [`/v1/identity/list`](#list-identity)                   | List identities.                                            |
 | [**Log API**](#log-api)                                 |                                                             |
@@ -290,6 +291,24 @@ kes_log_audit_events 0
 # TYPE kes_log_error_events counter
 kes_log_error_events 0
 
+# TYPE kes_system_mem_heap_objects gauge
+kes_system_mem_heap_objects 0
+
+# TYPE kes_system_mem_heap_used gauge
+kes_system_mem_heap_used 0
+
+# TYPE kes_system_mem_stack_used gauge
+kes_system_mem_stack_used 0
+
+# TYPE kes_system_num_cpu gauge
+kes_system_num_cpu 0
+
+# TYPE kes_system_num_cpu_used gauge
+kes_system_num_cpu_used 0
+
+# TYPE kes_system_num_threads gauge
+kes_system_num_threads 0
+
 # TYPE kes_system_up_time gauge
 kes_system_up_time 0
 ```
@@ -359,7 +378,7 @@ The information the response returns includes the following:
 - OS and CPU architecture
 - Current memory consumption
 - Keystore status
-- Keystore latency (in ms)
+- Keystore latency (in microseconds)
 
 You can disable the requirement for a valid certificate when calling this endpoint in the KES [configuration file]({{< relref "tutorials/configuration.md#api-configuration" >}}).
 
@@ -382,7 +401,7 @@ $ curl \
   "num_cpu_used": 4,
   "mem_heap_used": 4960704,
   "mem_stack_used": 1081344,
-  "keystore_latency": 1 // in milliseconds
+  "keystore_latency": 1 // in microseconds
 }
 ```
 
@@ -420,8 +439,38 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request PUT \
-    --data '{"bytes":"uNta318uv2GvEmMs5U4HiIWE/GtrpADR0cYZg+nhrkI="}' \
+    --data '{"key":"uNta318uv2GvEmMs5U4HiIWE/GtrpADR0cYZg+nhrkI=","cipher":"AES256"}' \
     'https://127.0.0.1:7373/v1/key/import/my-key'
+```
+
+The request body has the base64-encoded 256-bit key in `key` and its algorithm in `cipher`: `AES256` or `ChaCha20`.
+Without `cipher`, the server answers `406` with `algorithm '' is not supported`.
+
+### Describe Key
+
+| Method   | Path                        | Content-Type       |
+|:--------:|:---------------------------:|:------------------:|
+| `GET`    | `/v1/key/describe/<name>`   | `application/json` |
+
+Fetch information about a cryptographic key: its algorithm, and who created it and when.
+
+#### Sample Request
+```bash {.copy}
+$ curl \
+    --key root.key \
+    --cert root.cert \
+    --request GET \
+    'https://127.0.0.1:7373/v1/key/describe/my-key'
+```
+
+#### Sample Response
+```json
+{
+  "name": "my-key",
+  "algorithm": "AES256",
+  "created_at": "2026-12-20T11:30:07.697868504Z",
+  "created_by": "c3d53b32904119bf02b7c41a2839b802a2e6896f3c400658d5623f9381d9e62a"
+}
 ```
 
 ### Delete Key
@@ -430,7 +479,7 @@ $ curl \
 |:--------:|:---------------------------:|:------------------:|
 | `DELETE` | `/v1/key/delete/<name>`     | `application/json` |
 
-Delete a new cryptographic key.
+Delete a cryptographic key.
 
 **Warning:** This is a dangerous operation. 
 You cannot decrypt any data encrypted by a key after deleting the key.
@@ -465,10 +514,11 @@ $ curl \
 #### Sample Response
 ```json
 {
-  "names": [ "key-0", "key-1", "key-2" ],
-  "continue_at": "key-3" 
+  "names": [ "my-key", "my-key-2" ]
 }
 ```
+
+The response has `continue_at` with the name to continue from when the server returns only part of the list.
 
 ### Generate Key
 
@@ -510,12 +560,12 @@ $ curl \
 |:--------:|:---------------------------:|:------------------:|
 | `PUT`    | `/v1/key/encrypt/<name>`    | `application/json` |
 
-Decrypts and authenticates a small plaintext with the cryptographic key.
-The plaintext must not exceed 1 MB. 
-Use the **Encrypt Key** endpoint for wrapping small data, such as another cryptographic key. 
+Encrypts a small plaintext with the cryptographic key.
+The request body has the base64-encoded plaintext; the request must not exceed 1 MB.
+Use the **Encrypt Key** endpoint for wrapping small data, such as another cryptographic key.
 
 #### Sample Request
-```bash
+```bash {.copy}
 $ curl \
     --key root.key \
     --cert root.cert \
@@ -525,9 +575,9 @@ $ curl \
 ```
 
 #### Sample Response
-```json {.copy}
+```json
 {
-  "ciphertext": "eyJhZWFkIjoiQUVTLTI1Ni1HQ00tSE1BQy1TSEEtMjU2IiwiaXYiOiIwUXJ0alUvWDJtUEtUK3A1R3JwdktRPT0iLCJub25jZSI6ImpxOGliYXVxKzY0dEZBM0kiLCJieXRlcyI6Im1MQ21hdzVxQW9acXpwOTJoMjZuRTJWR01BVkdCTTlJalNtT05SYz0ifQ=="
+  "ciphertext": "J82DPIGdQOL6Cw0Csd1i++e8kULhdjBT8TXSwI6wJeh80ZPqJSaGKD51YYEnex7Bow9nEu4KAaAt"
 }
 ```
 
@@ -562,9 +612,10 @@ $ curl \
 
 | Method   | Path                  | Content-Type       |
 |:--------:|:---------------------:|:------------------:|
-| `PUT`    | `/v1/key/hmac/`       | `application/json` |
+| `PUT`    | `/v1/key/hmac/<name>` | `application/json` |
 
-Compute a message authentication code (MAC) for the data passed in the request. 
+Compute a message authentication code (MAC) of the message passed in the request with the key `<name>`.
+The request body has the base64-encoded message.
 Use this to verify that messages are authentic or to generate the same pseudo-random secret on startup.
 
 #### Sample Request
@@ -573,13 +624,14 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request PUT \
-    --data '{"message":"Data to use to generate the HMAC secret"}'
+    --data '{"message":"RGF0YSB0byB1c2UgdG8gZ2VuZXJhdGUgdGhlIEhNQUMgc2VjcmV0"}' \
+    'https://127.0.0.1:7373/v1/key/hmac/my-key'
 ```
 
 #### Sample Response
 ```json
 {
-  "hmac": "5ded46b0e5450b0790637d71e453bce1fdae61f25a34c211216906a99791c6a5"
+  "hmac": "8luKy3gAXFT1Yg4wQNAH2ZJPCaxieAMX27sDuI3rePY="
 }
 ```
 
@@ -600,7 +652,7 @@ $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/identity/describe/my-policy'
+    'https://127.0.0.1:7373/v1/policy/describe/my-policy'
 ```
 
 #### Sample Response
@@ -629,16 +681,19 @@ $ curl \
     'https://127.0.0.1:7373/v1/policy/read/my-policy'
 ```
 
-### Sample Response
+#### Sample Response
 ```json
 {
+  "name": "my-policy",
   "allow": {
     "/v1/key/generate/my-key": {},
     "/v1/key/decrypt/my-key": {}
   },
-  "deny": {    
+  "deny": {
     "/v1/key/decrypt/my-key-internal*": {}
-  }
+  },
+  "created_at": "2026-12-20T11:30:03.44808624Z",
+  "created_by": "c3d53b32904119bf02b7c41a2839b802a2e6896f3c400658d5623f9381d9e62a"
 }
 ```
 
@@ -659,7 +714,7 @@ $ curl \
     'https://127.0.0.1:7373/v1/policy/list/my-policy'
 ```
 
-### Sample Response
+#### Sample Response
 ```json
 {
   "names": ["my-policy", "my-policy-2"],
@@ -691,11 +746,12 @@ $ curl \
 ```json
 {
    "policy": "minio",
-   "admin": false,
    "created_at": "2020-03-24T12:37:33Z",
    "created_by": "2ed3c8c81376106d14a3374e901aa1ec59a978db3133c9619ba526ce6754d2e6"
 }
 ```
+
+`admin` is in the response only for the admin identity, as `true`.
 
 ### Self Describe Identity
 
@@ -707,8 +763,13 @@ Describes the identity issuing the request.
 It infers the identity from the TLS client certificate used to authenticate. 
 It returns the identity and policy information for the client identity.
 
-The self-describe API endpoint is publicly available and does not require any special permissions. 
+The self-describe API endpoint does not require any special permissions.
 Any client can query its own identity and policy information.
+
+{{< admonition type="caution" >}}
+In KES `2025-03-12T09-35-18Z.aursu.1`, this endpoint answers `404` with `identity does not exist` for every identity except the admin identity.
+`kes identity info` without an argument uses it and fails the same way.
+{{< /admonition >}}
 
 #### Sample Request
 ```bash {.copy}
@@ -724,13 +785,11 @@ $ curl \
 {
   "identity": "3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22",
   "admin": true,
-  "created_at": "2022-03-28T13:02:32.837365Z",
-  "policy": {
-    "Allow": null,
-    "Deny": null
-  }
+  "created_at": "2022-03-28T13:02:32.837365Z"
 }
 ```
+
+For an identity with a policy, the response has no `admin` and has `created_by` and `policy` (the policy as [Read Policy](#read-policy) returns it).
 
 ### List Identity
 
@@ -770,6 +829,10 @@ $ curl \
 
 Connect to the KES server audit log such that all new audit events stream to the client.
 
+{{< admonition type="caution" >}}
+In KES `2025-03-12T09-35-18Z.aursu.1`, the stream delivers no events: the server writes them to its own output only (see [Logging]({{< relref "logging.md" >}})).
+{{< /admonition >}}
+
 #### Sample Request
 ```bash {.copy}
 $ curl \
@@ -795,13 +858,17 @@ $ curl \
 
 Connect to the KES server error log such that all new error events stream to the client.
 
+{{< admonition type="caution" >}}
+In KES `2025-03-12T09-35-18Z.aursu.1`, the stream delivers no events: the server writes them to its own output only (see [Logging]({{< relref "logging.md" >}})).
+{{< /admonition >}}
+
 #### Sample Request
 ```bash {.copy}
 $ curl \
     --key root.key \
     --cert root.cert \
     --request GET \
-    'https://127.0.0.1:7373/v1/log/error/'
+    'https://127.0.0.1:7373/v1/log/error'
 ```
 
 #### Sample Response

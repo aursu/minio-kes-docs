@@ -77,10 +77,9 @@ In the following section, we explicitly distinguish the public key from the cert
 KES relies on mutual TLS (mTLS) for authentication. 
 Both the KES client and the KES server need their own private key / certificate pair. 
 
-By default, each mTLS peer has to trust the issuer of the peer's certificate. 
-This means that the client must trust the issuer of the server's certificate and the server must trust the issuer of the client's certificate.
-If the same authority issued both the client's certificate and the server's certificate then the client and the server each only have to trust a single entity.
-If different authorities issued the client's certificate and the server's certificate, then the client and the server must each trust both authorities.
+The client must trust the issuer of the server's certificate.
+By default, the server does not check who issued the client's certificate: it identifies the client by the certificate's public key (see [Authorization](#authorization)).
+With `auth: on` in the `tls` section of the [configuration file]({{< relref "/tutorials/configuration.md#config-file" >}}), the server also requires that a certificate authority it trusts issued the client's certificate.
 
 With the [`Extended Key Usage`](https://tools.ietf.org/html/rfc5280#section-4.2.1.12) extension, the certificate describes the valid use cases for a particular public key. 
 In case of mTLS the client certificate must have an Extended Key Usage containing `Client Authentication`.
@@ -96,29 +95,24 @@ openssl x509 -noout -text -in <your-certificate.cert>
 {{< /admonition >}}
 
 ### Authentication
-In general, a KES server only accepts TLS connections from clients that can present a valid and authentic TLS certificate (📜) during the TLS handshake.
-
-- A *valid* certificate means that the certificate is both well-formed and not expired.
-- An *authentic* certificate means KES trusts the certificate authority that signed and issued the certificate .
+A KES server only accepts TLS connections from clients that present a TLS certificate (📜) during the TLS handshake.
 
 When a KES client tries to establish a connection to the KES server, the TLS protocol checks that:
- - The KES client has the private key (🗝️) that corresponds to the public key in the 
+ - The KES client has the private key (🗝️) that corresponds to the public key in the
    certificate (📜) presented by the client.
- - The certificate presented by a client was issued by a Certificate Authority (CA) that the KES server trusts.
+ - With `auth: on` in the `tls` section of the configuration file: the certificate is valid (well-formed, not expired) and was issued by a Certificate Authority (CA) that the KES server trusts.
 
 If the TLS handshake succeeds, then the KES server considers the request authentic.
 
-#### Disabling Authentication During Testing
+#### Client Certificate Verification
 
-It is possible to skip the certificate verification during testing or development.
+By default (`auth` unset or `off`), the server accepts any client certificate, self-signed ones included, and does not check its issuer or expiry.
+This is safe because the server [authorizes](#authorization) a client by the identity of its public key, which only the holder of the private key can use.
 
-1. Start the KES server with the `--auth=off` option. 
-2. Then clients still provide a certificate, but the server does not verify whether the certificate has been issued by a trusted CA. 
-   Instead, the client can present a self-signed certificate.  
+Set `auth: on` to require client certificates issued by a CA that the server trusts, for example a CA that issues every client certificate of your organization.
 
-{{< admonition type="caution" >}}
-CA-issued certificates are highly recommended for production deployments. 
-Only use `--auth=off` for testing or development.
+{{< admonition type="note" >}}
+The `kes server --auth` flag is no longer honored. Use the configuration file.
 {{< /admonition >}}
 
 ### Authorization 
@@ -145,7 +139,7 @@ The KES server policies determine whether to allow a client request.
 A policy contains a set of rules that define which API operations are allowed or denied on which resources. 
 KES uses policy definitions designed for human-readability and comprehension rather than flexibility.
 
-In general, policy patterns have the following format:
+In general, policy rules have the following format:
 
 ```
 /<API-version>/<API>/<operation>/[<argument0>/<argument1>/...]
@@ -162,16 +156,24 @@ For example:
  Version API Operation Argument
 ```
 
-Write each allow/deny rule as a [glob](https://en.wikipedia.org/wiki/Glob_(programming)) pattern.
-The glob pattern allows a single rule to match an entire class of requests. 
+Each allow/deny rule is either an exact path or a prefix:
+
+- A rule without `*` matches only the exact path.
+- A rule that ends with `*` matches every path that starts with the text before the `*`.
+- A `*` anywhere else is an ordinary character. `/v1/key/*/my-key` matches no request.
+
+{{< admonition type="warning" >}}
+A deny rule with `*` in the middle denies nothing.
+Write one deny rule per API instead, for example `/v1/key/create/my-key-internal*` and `/v1/key/generate/my-key-internal*`.
+{{< /admonition >}}
 
 A KES server evaluates a policy as follows:
 
- 1. Evaluate all deny patterns. 
-    If any deny pattern matches, reject the request with a `prohibited by policy` error.
- 2. Evaluate all allow patterns. 
-    If at least one allow pattern matches, KES accepts the request.
- 3. If no allow pattern matches, reject the request with a `prohibited by policy` error.
+ 1. Evaluate all deny rules.
+    If any deny rule matches, reject the request with a `not authorized: insufficient permissions` error (HTTP 403).
+ 2. Evaluate all allow rules.
+    If at least one allow rule matches, KES accepts the request.
+ 3. If no allow rule matches, reject the request with a `not authorized: insufficient permissions` error (HTTP 403).
 
 #### Policy Example
 
@@ -186,23 +188,24 @@ policy:
     - /v1/key/generate/my-key*
     - /v1/key/decrypt/my-key*
     deny:
-    - /v1/key/*/my-key-internal*
+    - /v1/key/create/my-key-internal*
+    - /v1/key/generate/my-key-internal*
+    - /v1/key/decrypt/my-key-internal*
 ```
 
-The `my-policy` contains four allow rules and one deny rule. 
+The `my-policy` contains four allow rules and three deny rules.
 
-KES processes the `deny` rule first.
-`my-policy` contains a deny rule that prevents any key API operation (`key/*/`) for all resources (i.e. keys) with a name prefix `my-key-internal`. 
-If a client submits any type of API operation using a key with that prefix, KES prohibits it.
+KES processes the `deny` rules first.
+They prevent the create, generate and decrypt operations for all keys with a name prefix `my-key-internal`.
 For example, KES would reject any of the following under this policy:
 - `/v1/key/create/my-key-internal`
-- `/v1/key/generate/my-key-internal` 
+- `/v1/key/generate/my-key-internal`
 - `/v1/key/generate/my-key-internal2`
 
 If the request does not match any `deny` pattern, KES evaluates the request against the `allow` rules.
 
 In case of the `my-policy`, KES allows requests under the policy to create a key named `my-key`. 
-If the user tries to create a key named `my-key2` or any other character combination, the request returns with the `prohibited by policy` error since no `allow` rule matches the request. 
+If the user tries to create a key named `my-key2` or any other character combination, the request returns with the `not authorized: insufficient permissions` error since no `allow` rule matches the request.
 
 When the user requests to generate new data encryption keys (DEKs) or to decrypt encrypted (DEKs), the policy allows any key with a name prefix of `my-key`. 
 KES allows either `/v1/key/generate/my-key` or `/v1/key/generate/my-key2`, but prohibits `/v1/key/generate/key-to-generate1`.
@@ -210,44 +213,49 @@ KES allows either `/v1/key/generate/my-key` or `/v1/key/generate/my-key2`, but p
 
 #### See Also
 - For more information about policies and more examples refer to: [Policy Configuration]({{< relref "/tutorials/configuration.md#policy-configuration" >}})  
-- For a comprehensive overview over the KES server APIs refer to: [Server API]({{< relref "Server-API#api-overview" >}})
+- For a comprehensive overview over the KES server APIs refer to: [Server API]({{< relref "server-api.md#api-overview" >}})
 
 ### Policy-Identity Relation
 
 The policy-identity mapping is a one-to-many relation, meaning you may associate many identities to the same policy. 
 However, you can only associate an identity to one policy at a time on a KES server. 
 
-Multiple KES servers can each have their own policy-identify relationship sets. 
-For example, KES server `Server1` may associate identity `Ann` to the policy `Policy1` 
-KES server `Server2` can associate the same identity, `Ann` to a different policy, `Policy2`.  
+Multiple KES servers can each have their own policy-identity relationship sets.
+For example, KES server `Server1` may associate identity `Ann` to the policy `Policy1`.
+KES server `Server2` can associate the same identity, `Ann` to a different policy, `Policy2`.
 The two KES servers `Server1` and `Server2` have distinct and independent policy-identity relationships.
 
-### The *`root`* Identity
+### The Admin Identity
 
-As previously described, the KES server computes the client identity from its certificate. 
+As previously described, the KES server computes the client identity from its certificate.
 This normally computes to a cryptographic SHA-256 value.
-However, when specifying the identity-policy mapping it is totally valid to associate an arbitrary identity value to a policy. 
+However, when specifying the identity-policy mapping it is totally valid to associate an arbitrary identity value to a policy.
 The associated identity can be `"_"`, `"disabled"`, `"foobar123"` or any other value.
-This is in particular useful for dealing with the special *root* identity.
+This is in particular useful for dealing with the special admin identity.
 
-The KES server has a special *`root`* identity that you **must** specify.
-You specify the *`root`* identify either by the KES [configuration file]({{< relref "/tutorials/configuration.md" >}}) or the `--root` CLI option. 
-In general, *`root`* acts like any other identity with the exception that it cannot be associated to a policy.
-Instead, *`root`* can perform arbitrary API operations.
+The KES server has a special admin identity that you **must** specify, in the `admin.identity` entry of the KES [configuration file]({{< relref "/tutorials/configuration.md" >}}).
+The admin identity cannot be associated to a policy.
+Instead, it can perform arbitrary API operations.
 
-The *`root`* identity is especially useful for initial provisioning and management tasks.
+The admin identity is especially useful for initial provisioning and management tasks.
 
-Centrally managed or automated deployments, such as [Kubernetes](https://kubernetes.io/), do not require the *`root`* identity, which serves only as a security risk. 
-If an attacker gains access to the *`root`* identity's private key and certificate, the attacker can perform arbitrary operations.
+Centrally managed or automated deployments, such as [Kubernetes](https://kubernetes.io/), do not require the admin identity, which serves only as a security risk.
+If an attacker gains access to the admin identity's private key and certificate, the attacker can perform arbitrary operations.
 
-Even though a *`root`* identity must always be specified, you can *effectively disable* it. 
-This can be done by specifying a *`root`* identity value that will **never** be an actual (SHA-256) hash value. 
-For example `--root=_` (underscore) or `--root=disabled`.
-Since KES does not ever compute a cryptographic identity to `_` or `disabled`, it becomes impossible to perform an operation as *`root`*.
+Even though an admin identity must always be specified, you can *effectively disable* it.
+Specify a value that will **never** be an actual (SHA-256) hash value, for example `_` (underscore) or `disabled`:
+
+```yaml {.copy}
+admin:
+  identity: disabled
+```
+
+Since KES does not ever compute a cryptographic identity to `_` or `disabled`, it becomes impossible to perform an operation as admin.
 
 {{< admonition type="note" >}}
-Even though *`root`* can perform arbitrary API operations, it cannot change the *`root`* identity itself.
-The *`root`* identity can only be specified or changed through the CLI or the configuration file. 
-Therefore, an attacker cannot become the *`root`* identity by tricking the current *`root`*. 
-The attacker either has to compromise the *`root`* identity's private key or change the initial server configuration.
+No API operation changes the admin identity.
+It can only be specified or changed through the configuration file.
+Therefore, an attacker cannot become the admin identity by tricking the current admin.
+The attacker either has to compromise the admin identity's private key or change the server configuration.
+The `--root` flag of older KES releases no longer exists.
 {{< /admonition >}}
