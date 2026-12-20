@@ -56,21 +56,20 @@ The output of the flag includes the API key to use on the KES client during test
 Output resembles the following:
 
 ```shell
+Version                           2025-03-12T09-35-18Z.aursu.1 commit=2f6fbc6f5e92ace6cd003c553f2a8ba5a7b144f4
+Runtime                           go1.27.5 linux/amd64    compiler=gc
+License                           AGPLv3                  https://www.gnu.org/licenses/agpl-3.0.html
+Copyright                         MinIO, Inc.  2015-2026  https://min.io
 
-Version     2023-11-09T17-35-47Z    commit=53b74e38697bc68fd88dff7a3cf431db692db9ef
-Runtime     go1.21.4 darwin/arm64   compiler=gc
-License     AGPLv3                  https://www.gnu.org/licenses/agpl-3.0.html
-Copyright   MinIO, Inc.  2015-2023  https://min.io/
+KMS                               In Memory
+API                               · https://127.0.0.1:7373
+            · https://172.17.0.3:7373
 
-KMS         In Memory
-API         · https://127.0.0.1:7373/
-            · https://192.168.188.79:7373/
+Docs                              https://min.io/docs/kes
 
-Docs        https://docs.min.io/community/minio-kes/
-
-API Key     kes:v1:ADsGCjJoWziQ82wPUG6oHbqhhlbkajaRGP+3+JSfx5Wq
-Admin       7bbffa635fc160ef8048a344a53aab54e472e5c654c6339a9cec9223301808c7
-Logs        error=stderr level=INFO
+API Key                           kes:v1:ADsGCjJoWziQ82wPUG6oHbqhhlbkajaRGP+3+JSfx5Wq
+Admin                             7bbffa635fc160ef8048a344a53aab54e472e5c654c6339a9cec9223301808c7
+Logs                              error=stderr level=INFO
             audit=stdout level=INFO
 
 => Server is up and running...
@@ -79,8 +78,8 @@ Logs        error=stderr level=INFO
 Use the API address and the API key as environment variables on your KES client:
 
 ```shell
-$ export KES_SERVER=https://127.0.0.1:7373/
-$ export KES_API_KEY=kes:v1:ADsGCjJoWziQ82wPUG6oHbqhhlbkajaRGP+3+JSfx5Wq
+$ export MINIO_KES_SERVER=https://127.0.0.1:7373/
+$ export MINIO_KES_API_KEY=kes:v1:ADsGCjJoWziQ82wPUG6oHbqhhlbkajaRGP+3+JSfx5Wq
 
 $ kes key ls -k
 ```
@@ -108,9 +107,9 @@ kes server --dev
 
 ### `--auth`
 
-{{< admonition title="Deprecated" type="important" >}}
-As of release `2023-11-09T17-35-47Z`, this flag is deprecated.
-Use the [config file]({{< relref "/tutorials/configuration#config-file" >}}) to specify the cert instead.
+{{< admonition title="No longer honored" type="important" >}}
+As of release `2023-11-09T17-35-47Z`, the server ignores this flag and prints a warning.
+Use the [config file]({{< relref "/tutorials/configuration#config-file" >}}) instead.
 {{< /admonition >}}
 
 Controls how the server handles mTLS authentication.
@@ -118,7 +117,7 @@ Controls how the server handles mTLS authentication.
 By default, the server requires a client certificate and verifies that certificate has been issued by a trusted certificate authority.
 
 - Require a certificate and verify its validity: `--auth=on` (default)
-- Require a certificate, but do not verity its validity `--auth=off`
+- Require a certificate, but do not verify its validity `--auth=off`
 
 If turned off, the client accepts arbitrary certificates, but continues to map them to policies.
 This disables _authentication_, but does **not** disable _authorization_.
@@ -129,22 +128,20 @@ Disable `auth` only in testing environments.
 
 ### `--cert`
 
-{{< admonition title="Deprecated" type="important" >}}
-As of release `2023-11-09T17-35-47Z`, this flag is deprecated.
-Use the [config file]({{< relref "/tutorials/configuration#config-file" >}}) to specify the cert instead.
+{{< admonition title="No longer honored" type="important" >}}
+As of release `2023-11-09T17-35-47Z`, the server ignores this flag and prints a warning.
+Use the [config file]({{< relref "/tutorials/configuration#config-file" >}}) instead.
 {{< /admonition >}}
 
 Path to the TLS certificate.
 
-If also present in the specified config file, the `cert` entered here takes precedence.
 
 ### `--key`
 
-{{< admonition title="Deprecated" type="important" >}}
-As of release `2023-11-09T17-35-47Z`, this flag is deprecated.
-Use the [config file]({{< relref "/tutorials/configuration#config-file" >}}) to specify the cert instead.
+{{< admonition title="No longer honored" type="important" >}}
+As of release `2023-11-09T17-35-47Z`, the server ignores this flag and prints a warning.
+Use the [config file]({{< relref "/tutorials/configuration#config-file" >}}) instead.
 {{< /admonition >}}
 
 Path to the KES server private key that corresponds to the X.509 server certificate.
 
-If also present in the specified config file, the `key` entered here takes precedence.

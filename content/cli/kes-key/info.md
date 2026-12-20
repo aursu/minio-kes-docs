@@ -43,6 +43,10 @@ kes key info               \
 
 {{< include "_includes/params/insecure.md" >}}
 
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
+
 ### `--json`
 
 {{< include "_includes/params/json.md" >}}

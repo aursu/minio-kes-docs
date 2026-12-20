@@ -53,7 +53,7 @@ The UUID of a specific identity to retrieve information about.
 The following command displays the identity information for the kes server.
 
 ```sh {.copy}
-kes identity info`
+kes identity info
 ```
 
 The following command displays the identity of the provided key.

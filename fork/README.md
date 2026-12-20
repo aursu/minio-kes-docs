@@ -38,3 +38,4 @@ its Pages workflow builds this repository into `/minio/kes/`.
 | 04 | [Material Design 3, step 3: admonitions, tables, code blocks and copy, tabs, FAB, ripple](notes/04-md3-components.md) |
 | 05 | [links, images and downloads of the fork](notes/05-fork-links.md) |
 | 06 | [MinIO KMS link, sitemap addresses, link check](notes/06-kms-link-sitemap.md) |
+| 07 | [the CLI pages against kes aursu.1](notes/07-cli-against-aursu1.md) |

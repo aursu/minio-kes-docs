@@ -53,6 +53,10 @@ The short name of the policy about which to output information.
 
 {{< include "_includes/params/insecure.md" >}}
 
+### `--enclave, -e`
+
+{{< include "_includes/params/enclave.md" >}}
+
 ### `--json`
 
 {{< include "_includes/params/json.md" >}}

@@ -29,7 +29,8 @@ kes ls                                 \
     --server, -s <HOST[:PORT]>         \
     --json                             \
     [ --identity, -i | --policy, -p ]  \
-    --insecure, -k
+    --insecure, -k                     \
+    [<prefix>]
 ```
 
 ## Parameters
@@ -79,3 +80,10 @@ You can use one or the other, but not both at the same time.
 *Optional*
 
 Skip verification of the server's certificate.
+
+### `prefix`
+
+*Optional*
+
+List only the names that start with the prefix, for example `my-key`.
+The prefix is not a pattern: `my-key*` lists nothing.

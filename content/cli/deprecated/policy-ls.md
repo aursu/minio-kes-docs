@@ -7,7 +7,7 @@ tableOfContents: true
 ---
 
 {{< admonition title="Command deprecated" type="important" >}}
-The `kes identity ls` command has been deprecated as of KES release `2024-06-17T15-47-05Z`.
+The `kes policy ls` command has been deprecated as of KES release `2024-06-17T15-47-05Z`.
 Use [`kes ls`]({{< relref "/cli/kes-ls/" >}}) instead.
 {{< /admonition >}}
 
@@ -29,7 +29,7 @@ kes policy ls                       \
            [--color <string>]       \
            [--insecure, -k]         \
            [--json]                 \
-           [<'pattern'>]
+           [<prefix>]
 ```
 
 ## Parameters
@@ -46,12 +46,13 @@ kes policy ls                       \
 
 {{< include "_includes/params/json.md" >}}
 
-### `pattern`
+### `prefix`
 
 _Optional_
 
-A single-quote bounded string to use to find matching policies.
-Only the policies matching the specified string display.
+A prefix of the names to list.
+Without it, the command lists all names.
+The prefix is not a pattern: `*` matches only as the whole argument.
 
 ## Examples
 
@@ -61,8 +62,8 @@ List all policies:
 kes policy ls
 ```
 
-List some policies that follow a specified pattern:
+List the policies whose names start with a prefix:
 
 ```sh {.copy}
-kes policy ls 'my-policy*'
+kes policy ls my-policy
 ```
