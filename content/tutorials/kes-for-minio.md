@@ -31,7 +31,7 @@ For production use, choose any supported KMS implementation that meets your requ
    Generate a TLS private key and certificate for the KES server.
    This key is used for domain name verification for the server address.
 
-   A KES server is [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default) and can only be run with TLS.
+   A KES server is secure by default and can only be run with TLS.
    In this guide, we use self-signed certificates for simplicity.
    
    The following command generates a new TLS private key (`private.key`) and a self-signed X.509 certificate (`public.crt`) issued for the IP `127.0.0.1` and DNS name `localhost`: 

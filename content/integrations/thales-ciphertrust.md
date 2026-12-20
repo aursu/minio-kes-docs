@@ -138,7 +138,7 @@ If your CipherTrust Manager instance has been configured with a TLS certificate 
 
 The KES Server requires a TLS private key and certificate.
 
-The KES server is [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default) and can only run with TLS. 
+The KES server is secure by default and can only run with TLS. 
 This tutorial uses self-signed certificates for simplicity.
 
 {{< admonition type="note" >}}
@@ -152,7 +152,7 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
    Customize the command to match your setup.
    
    ```sh {.copy}
-   kes identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
+   kes identity new --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
    ```
    
    {{< admonition type="tip" >}}
@@ -183,7 +183,8 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
 
    ```yaml {.copy}
    address: 0.0.0.0:7373
-   root:    disabled  # We disable the root identity since we don't need it in this guide 
+   admin:
+     identity: disabled  # We disable the admin identity since we don't need it in this guide
 
    tls:
      key:  server.key
@@ -205,7 +206,6 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
          credentials:
            token:  ""  # Your refresh token
            domain: ""  # Your domain. If empty, defaults to root domain.
-           retry:  15s
          tls:
            ca: "" # Optionally, specify the certificate of the CA that issued the KeySecure TLS certificate.
    ```
@@ -217,12 +217,9 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
    ```sh {.copy}
    export APP_IDENTITY=$(kes identity of app.cert)
    
-   kes server --config=server-config.yml --auth=off
+   kes server --config=server-config.yml
    ```
    
-   {{< admonition type="note">}}
-   The command uses `--auth=off` because our `root.cert` and `app.cert` certificates are self-signed.
-   {{< /admonition >}}
 
    If starting the server fails with an error message similar to:
 
@@ -239,32 +236,20 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
 5. In the other window or tab, connect to the server
  
    ```sh {.copy}
-   export KES_CLIENT_CERT=app.cert
-   export KES_CLIENT_KEY=app.key
+   export MINIO_KES_CERT_FILE=app.cert
+   export MINIO_KES_KEY_FILE=app.key
    kes key create -k my-app-key
    ```
-
-   ```sh {.copy}
-   export APP_IDENTITY=$(kes identity of app.cert)
    
-   kes server --config=server-config.yml --auth=off
-   ```
-   
-   {{< admonition type="note">}}
-   The command uses `--auth=off` because our `root.cert` and `app.cert` certificates are self-signed.
-   {{< /admonition >}}
 
-6. Derive and decrypt data keys from the previously created `my-app-key`
+6. Generate a data key with the previously created `my-app-key` and decrypt its ciphertext:
  
-   ```sh {.copy}
-   kes key derive -k my-app-key
-   {
-     plaintext : ...
-     ciphertext: ...
-   }
+   ```sh
+   $ kes key dek my-app-key -k
+   {"plaintext":"iVf3PEP8aQ9uROaUuSnkDuLgc3jfdSeq1s7nzNlB0hk=","ciphertext":"rVwHU1O540L18hA9RYaBaNm1vJoJy90BuTno5fer/2JCv6faEa8o/aqHKSV2V6Ja6P8DIa8ykP+RsOnhpib8IjYzEg46jnrwatk0ng=="}
    ```
    ```sh {.copy}
-   kes key decrypt -k my-app-key <base64-ciphertext>
+   kes key decrypt my-app-key <base64-ciphertext> -k
    ```
 
 ## Using KES with a MinIO Server
@@ -290,11 +275,15 @@ Fields with `${<STRING>}` use the environment variable matching the `<STRING>` v
 You can use this functionality to set credentials without writing them to the configuration file.
 
 The YAML assumes a minimal set of permissions for the MinIO deployment accessing KES. 
-As an alternative, you can omit the `policy.minio-server` section and instead set the `${MINIO_IDENTITY}` hash as the `${ROOT_IDENTITY}`.
+As an alternative, you can omit the `policy.minio-server` section and instead set the `${MINIO_IDENTITY}` hash as the `admin.identity`.
+The admin identity can perform every API operation, so this grants MinIO more than it needs.
+
+Required fields left empty (`""`) stop the server at startup: fill them in for your setup.
 
 ```yaml {.copy}
 address: 0.0.0.0:7373
-root: ${ROOT_IDENTITY}
+admin:
+  identity: ${ADMIN_IDENTITY}
 
 tls:
   key: kes-server.key
@@ -311,19 +300,15 @@ policy:
     - /v1/key/create/*
     - /v1/key/generate/*
     - /v1/key/decrypt/*
-    - /v1/key/bulk/decrypt
     - /v1/key/list/*
     - /v1/status
     - /v1/metrics
     - /v1/log/audit
     - /v1/log/error
-    deny:
-    - /v1/key/generate/my-app-internal*
-    - /v1/key/decrypt/my-app-internal*
     identities:
     - ${MINIO_IDENTITY}
 
-    my-app:
+  my-app:
     allow:
     - /v1/key/create/my-app*
     - /v1/key/generate/my-app*
@@ -335,11 +320,6 @@ policy:
     - df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258
     - c0ecd5962eaf937422268b80a93dde4786dc9783fb2480ddea0f3e5fe471a731
 
-keys:
-  - name: "minio-encryption-key-alpha"
-  - name: "minio-encryption-key-baker"
-  - name: "minio-encryption-key-charlie"
-
 cache:
   expiry:
     any: 5m0s
@@ -348,12 +328,12 @@ cache:
 
 log:
 
-  # Log error events to STDERR. Valid values are "on" or "off". 
-  # Default is "on".
+  # Level of error events logged to STDERR: DEBUG, INFO, WARN, ERROR,
+  # "on" (same as INFO) or "off". Default is INFO.
   error: on
 
-  # Log audit events to STDOUT. Valid values are "on" and "off". 
-  # Default is "off".
+  # Level of audit events logged to STDOUT, with the same values.
+  # Default is INFO.
   audit: off
 
 keystore:
@@ -363,7 +343,6 @@ keystore:
       credentials:   
         token: ""    
         domain: ""   
-        retry: 15s   
       tls:           
         ca: ""       
 ```
@@ -377,17 +356,15 @@ For complete documentation, see the [configuration page]({{< relref "/tutorials/
 | <div style="width:150px"> Key  </div>                        | Description                    |
 |-----------------------------|--------------------------------|
 | `address`                     | The network address and port the KES server listens to on startup. Defaults to port `7373` on all host network interfaces. |
-| `root`                        | The identity for the KES superuser (`root`) identity. Clients connecting with a TLS certificate whose hash (`kes identity of client.cert`) matches this value have access to all KES API operations. Specify `disabled` to remove the root identity and rely only on the `policy` configuration for controlling identity and access management to KES. |
+| `admin.identity`              | The admin identity. Clients connecting with a TLS certificate or API key whose identity (`kes identity of client.cert`) matches this value have access to all KES API operations. Specify `disabled` to remove the admin identity and rely only on the `policy` configuration for controlling identity and access management to KES. The field is required. |
 | `tls`                         | The TLS private key and certificate used by KES for establishing TLS-secured communications. Specify the full path for both the private `.key` and public `.cert` to the `key` and `cert` fields, respectively. |
-| `policy`                      | Specify one or more [policies]({{< relref "/tutorials/configuration.md#policy-configuration" >}}) to control access to the KES server. MinIO SSE requires access to the following KES cryptographic APIs: <br><br> `/v1/key/create/*` <br> `/v1/key/generate/*` <br> `/v1/key/decrypt/*` <br><br> Specifying additional keys does not expand MinIO SSE functionality and may violate security best practices around providing unnecessary client access to cryptographic key operations. <br><br> You can restrict the range of key names MinIO can create as part of performing SSE by specifying a prefix before the `*.` For example, `minio-sse-*` only grants access to `create`, `generate`, or `decrypt` keys using the `minio-sse-` prefix. <br><br>KES uses mTLS to authorize connecting clients by comparing the hash of the TLS certificate against the `identities` of each configured policy. Use the `kes identity of` command to compute the identity of the MinIO mTLS certificate and add it to the `policy.<NAME>.identities` array to associate MinIO to the `<NAME>` policy. |
-| `keys`                        | Specify an array of keys which *must* exist on the root KMS for KES to successfully start. KES attempts to create the keys if they do not exist and exits with an error if it fails to create one or more keys. KES does not accept any client requests until it completes validation of all specified keys.|
-| `cache`                       | Specify expiration of cached keys in `#d#h#m#s` format. Unexpired keys may be used in the event the KMS becomes temporarily unavailable. <br><br> Entries may be set for `any` key, `unused` keys, or `offline` keys. <br><br> If not set, KES uses values of `5m` for all keys, `20s` for unused keys, and `0s` for offline keys. |
-| `log`                         | Enable or disable output for `error` and `audit` type logging events to the console. |
+| `policy`                      | Specify one or more [policies]({{< relref "/tutorials/configuration.md#policy-configuration" >}}) to control access to the KES server. MinIO SSE requires access to the following KES cryptographic APIs: <br><br> `/v1/key/create/*` <br> `/v1/key/generate/*` <br> `/v1/key/decrypt/*` <br><br> Specifying additional keys does not expand MinIO SSE functionality and may violate security best practices around providing unnecessary client access to cryptographic key operations. <br><br> You can restrict the range of key names MinIO can create as part of performing SSE by specifying a prefix before the `*`. For example, `minio-sse-*` only grants access to `create`, `generate`, or `decrypt` keys using the `minio-sse-` prefix. <br><br>KES uses mTLS to authorize connecting clients by comparing the hash of the TLS certificate against the `identities` of each configured policy. Use the `kes identity of` command to compute the identity of the MinIO mTLS certificate and add it to the `policy.<NAME>.identities` array to associate MinIO to the `<NAME>` policy. |
+| `cache`                       | Specify expiration of cached keys in `#h#m#s` format. Unexpired keys may be used in the event the KMS becomes temporarily unavailable. <br><br> Entries may be set for `any` key, `unused` keys, or `offline` keys. <br><br> If `any` is not set, KES uses `5m`; `offline` defaults to `0s` (disabled). Always set `unused` together with `any`: in KES `2025-03-12T09-35-18Z.aursu.1`, when `unused` is not set, the server sets `any` to `30s` and does not evict unused keys. |
+| `log`                         | The level of `error` events on STDERR and `audit` events on STDOUT: `DEBUG`, `INFO`, `WARN`, `ERROR`, `on` (same as `INFO`) or `off`. Both default to `INFO`. |
 | `keystore.gemalto.keysecure.endpoint` | The KeySecure endpoint, for example `https://127.0.0.1` |
 | `keystore.gemalto.keysecure.credentials` | The authentication to access the KeySecure instance. |
 | `keystore.gemalto.keysecure.credentials.token` | The refresh token to obtain new short-lived authentication tokens. |
 | `keystore.gemalto.keysecure.credentials.domain` | The KeySecure domain for which the refresh token is valid. If empty, defaults to the root domain. |
-| `keystore.gemalto.keysecure.credentials.retry` | The time the KES server waits before it tries to re-authenticate after connection loss. For example, `15s`. |
 | `keystore.gemalto.keysecure.tls` | The KeySecure client TLS configuration |
 | `keystore.gemalto.keysecure.tls.ca` | Path to one or more PEM-encoded CA certificates for verifying the KeySecure TLS certificate. |
 

@@ -36,10 +36,14 @@ The [Google Cloud Secret Manager](https://cloud.google.com/secret-manager) is a 
    Alternatively, [create a new role for KES](https://console.cloud.google.com/iam-admin/roles) with the minimal permissions required:
 
    ```
-    secretmanager.secrets.create
-    secretmanager.secrets.delete
-    secretmanager.secrets.get
+   secretmanager.secrets.create
+   secretmanager.secrets.delete
+   secretmanager.secrets.list
+   secretmanager.versions.add
+   secretmanager.versions.access
    ```
+
+   KES creates a secret and adds its first version when it creates a key, reads the latest version when it uses a key, and lists secrets when it lists keys.
 
 6. [Create a key for the service account](https://console.cloud.google.com/iam-admin/serviceaccounts) via `Actions` - `Create Key`. 
    
@@ -58,13 +62,13 @@ The [Google Cloud Secret Manager](https://cloud.google.com/secret-manager) is a 
    }
    ```
    
-   Use this credentials file to configure KES to authenticate to Google Clout and access the Secret Manager.
+   Use this credentials file to configure KES to authenticate to Google Cloud and access the Secret Manager.
 
 ## KES Server setup
 
 The KES Server requires a TLS private key and certificate.
 
-The KES server is [secure-by-default](https://en.wikipedia.org/wiki/Secure_by_default) and can only run with TLS. 
+The KES server is secure by default and can only run with TLS. 
 This tutorial uses self-signed certificates for simplicity.
 
 {{< admonition type="note" >}}
@@ -78,7 +82,7 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
    Customize the command to match your setup.
    
    ```sh {.copy}
-   kes identity new --server --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
+   kes identity new --key server.key --cert server.cert --ip "127.0.0.1" --dns localhost
    ```
    
    {{< admonition type="tip" >}}
@@ -86,9 +90,9 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
    For example, you could use `openssl`:
    
    ```sh {.copy}
-   $ openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
+   openssl ecparam -genkey -name prime256v1 | openssl ec -out server.key
    
-   $ openssl req -new -x509 -days 30 -key server.key -out server.cert \
+   openssl req -new -x509 -days 30 -key server.key -out server.cert \
        -subj "/C=/ST=/L=/O=/CN=localhost" -addext "subjectAltName = IP:127.0.0.1"
    ```
    {{< /admonition >}}
@@ -109,7 +113,8 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
 
    ```yaml {.copy}
    address: 0.0.0.0:7373
-   root:    disabled  # We disable the root identity since we don't need it in this guide 
+   admin:
+     identity: disabled  # We disable the admin identity since we don't need it in this guide
    
    tls:
      key : server.key
@@ -143,12 +148,9 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
    ```sh {.copy}
    export APP_IDENTITY=$(kes identity of app.cert)
    
-   kes server --config=server-config.yml --auth=off
+   kes server --config=server-config.yml
    ```
    
-   {{< admonition type="note">}}
-   The command uses `--auth=off` because our `root.cert` and `app.cert` certificates are self-signed.
-   {{< /admonition >}}
 
 
    **Containers**
@@ -170,23 +172,19 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
      --cap-add IPC_LOCK  \
      --name kes-server  \
      --pod "minio-kes-gcp"  \
-     -e KES_SERVER=https://127.0.0.1:7373  \
-     -e KES_CLIENT_KEY=/certs/kes-server.key  \
-     -e KES_CLIENT_CERT=/certs/kes-server.cert  \
      ghcr.io/aursu/kes:2025-03-12T09-35-18Z.aursu.1 server  \
-       --auth  \
-       --config=/etc/default/kes-config.yaml  \
-   
+       --config=/etc/default/kes-config.yaml
+
    sudo podman run -dt  \
      --name minio-server  \
      --pod "minio-kes-gcp"  \
      -e "MINIO_CONFIG_ENV_FILE=/etc/default/minio"  \
-     ghcr.io/aursu/minio:RELEASE.2026-12-17T22-36-52Z.aursu.17 server  \
+     ghcr.io/aursu/minio:RELEASE.2026-12-18T14-49-06Z.aursu.18 server  \
        --console-address ":9001"
    ```
 
    You can verify the status of the containers using the following command.
-   The command should show three pods, one for the Pod, one for KES, and one for MinIO.
+   The command should list three containers: the pod's infra container, KES, and MinIO.
 
    ```sh {.copy}
    sudo podman container list
@@ -195,34 +193,22 @@ This can be either your internal CA or a public CA such as [Let's Encrypt](https
 5. In the other window or tab, connect to the server
  
    ```sh {.copy}
-   export KES_CLIENT_CERT=app.cert
-   export KES_CLIENT_KEY=app.key
+   export MINIO_KES_CERT_FILE=app.cert
+   export MINIO_KES_KEY_FILE=app.key
    kes key create -k my-app-key
    ```
-
-   ```sh {.copy}
-   export APP_IDENTITY=$(kes identity of app.cert)
    
-   kes server --config=server-config.yml --auth=off
-   ```
-   
-   {{< admonition type="note">}}
-   The command uses `--auth=off` because our `root.cert` and `app.cert` certificates are self-signed.
-   {{< /admonition >}}
    
    Now, if you [go to the Google Cloud Secret Manager](https://console.cloud.google.com/security/secret-manager), you should see a secret key named `my-app-key`.
 
-6. Derive and decrypt data keys from the previously created `my-app-key`
+6. Generate a data key with the previously created `my-app-key` and decrypt its ciphertext:
 
    ```sh
-   kes key derive -k my-app-key
-   {
-     plaintext : ...
-     ciphertext: ...
-   }
+   $ kes key dek my-app-key -k
+   {"plaintext":"iVf3PEP8aQ9uROaUuSnkDuLgc3jfdSeq1s7nzNlB0hk=","ciphertext":"rVwHU1O540L18hA9RYaBaNm1vJoJy90BuTno5fer/2JCv6faEa8o/aqHKSV2V6Ja6P8DIa8ykP+RsOnhpib8IjYzEg46jnrwatk0ng=="}
    ```
    ```sh {.copy}
-   kes key decrypt -k my-app-key <base64-ciphertext>
+   kes key decrypt my-app-key <base64-ciphertext> -k
    ```
 
 ## Using KES with a MinIO Server
@@ -247,11 +233,15 @@ Fields with `${<STRING>}` use the environment variable matching the `<STRING>` v
 You can use this functionality to set credentials without writing them to the configuration file.
 
 The YAML assumes a minimal set of permissions for the MinIO deployment accessing KES. 
-As an alternative, you can omit the `policy.minio-server` section and instead set the `${MINIO_IDENTITY}` hash as the `${ROOT_IDENTITY}`.
+As an alternative, you can omit the `policy.minio-server` section and instead set the `${MINIO_IDENTITY}` hash as the `admin.identity`.
+The admin identity can perform every API operation, so this grants MinIO more than it needs.
+
+Required fields left empty (`""`) stop the server at startup: fill them in for your setup.
 
 ```yaml {.copy}
 address: 0.0.0.0:7373
-root: ${ROOT_IDENTITY}
+admin:
+  identity: ${ADMIN_IDENTITY}
 
 tls:
   key: kes-server.key
@@ -268,19 +258,15 @@ policy:
     - /v1/key/create/*
     - /v1/key/generate/*
     - /v1/key/decrypt/*
-    - /v1/key/bulk/decrypt
     - /v1/key/list/*
     - /v1/status
     - /v1/metrics
     - /v1/log/audit
     - /v1/log/error
-    deny:
-    - /v1/key/generate/my-app-internal*
-    - /v1/key/decrypt/my-app-internal*
     identities:
     - ${MINIO_IDENTITY}
 
-    my-app:
+  my-app:
     allow:
     - /v1/key/create/my-app*
     - /v1/key/generate/my-app*
@@ -292,11 +278,6 @@ policy:
     - df7281ca3fed4ef7d06297eb7cb9d590a4edc863b4425f4762bb2afaebfd3258
     - c0ecd5962eaf937422268b80a93dde4786dc9783fb2480ddea0f3e5fe471a731
 
-keys:
-  - name: "minio-encryption-key-alpha"
-  - name: "minio-encryption-key-baker"
-  - name: "minio-encryption-key-charlie"
-
 cache:
   expiry:
     any: 5m0s
@@ -305,12 +286,12 @@ cache:
 
 log:
 
-  # Log error events to STDERR. Valid values are "on" or "off". 
-  # Default is "on".
+  # Level of error events logged to STDERR: DEBUG, INFO, WARN, ERROR,
+  # "on" (same as INFO) or "off". Default is INFO.
   error: on
 
-  # Log audit events to STDOUT. Valid values are "on" and "off". 
-  # Default is "off".
+  # Level of audit events logged to STDOUT, with the same values.
+  # Default is INFO.
   audit: off
 
 keystore:
@@ -341,14 +322,13 @@ For complete documentation, see the [configuration page]({{< relref "/tutorials/
 | <div style="width:150px"> Key  </div>                        | Description                    |
 |-----------------------------|--------------------------------|
 | `address`                     | The network address and port the KES server listens to on startup. Defaults to port `7373` on all host network interfaces. |
-| `root`                        | The identity for the KES superuser (`root`) identity. Clients connecting with a TLS certificate whose hash (`kes identity of client.cert`) matches this value have access to all KES API operations. Specify `disabled` to remove the root identity and rely only on the `policy` configuration for controlling identity and access management to KES. |
+| `admin.identity`              | The admin identity. Clients connecting with a TLS certificate or API key whose identity (`kes identity of client.cert`) matches this value have access to all KES API operations. Specify `disabled` to remove the admin identity and rely only on the `policy` configuration for controlling identity and access management to KES. The field is required. |
 | `tls`                         | The TLS private key and certificate used by KES for establishing TLS-secured communications. Specify the full path for both the private `.key` and public `.cert` to the `key` and `cert` fields, respectively. |
-| `policy`                      | Specify one or more [policies]({{< relref "/tutorials/configuration.md#policy-configuration" >}}) to control access to the KES server. MinIO SSE requires access to the following KES cryptographic APIs: <br><br> `/v1/key/create/*` <br> `/v1/key/generate/*` <br> `/v1/key/decrypt/*` <br><br> Specifying additional keys does not expand MinIO SSE functionality and may violate security best practices around providing unnecessary client access to cryptographic key operations. <br><br> You can restrict the range of key names MinIO can create as part of performing SSE by specifying a prefix before the `*.` For example, `minio-sse-*` only grants access to `create`, `generate`, or `decrypt` keys using the `minio-sse-` prefix. <br><br>KES uses mTLS to authorize connecting clients by comparing the hash of the TLS certificate against the `identities` of each configured policy. Use the `kes identity of` command to compute the identity of the MinIO mTLS certificate and add it to the `policy.<NAME>.identities` array to associate MinIO to the `<NAME>` policy. |
-| `keys`                        | Specify an array of keys which *must* exist on the root KMS for KES to successfully start. KES attempts to create the keys if they do not exist and exits with an error if it fails to create one or more keys. KES does not accept any client requests until it completes validation of all specified keys.|
-| `cache`                       | Specify expiration of cached keys in `#d#h#m#s` format. Unexpired keys may be used in the event the KMS becomes temporarily unavailable. <br><br> Entries may be set for `any` key, `unused` keys, or `offline` keys. <br><br> If not set, KES uses values of `5m` for all keys, `20s` for unused keys, and `0s` for offline keys. |
-| `log`                         | Enable or disable output for `error` and `audit` type logging events to the console. |
+| `policy`                      | Specify one or more [policies]({{< relref "/tutorials/configuration.md#policy-configuration" >}}) to control access to the KES server. MinIO SSE requires access to the following KES cryptographic APIs: <br><br> `/v1/key/create/*` <br> `/v1/key/generate/*` <br> `/v1/key/decrypt/*` <br><br> Specifying additional keys does not expand MinIO SSE functionality and may violate security best practices around providing unnecessary client access to cryptographic key operations. <br><br> You can restrict the range of key names MinIO can create as part of performing SSE by specifying a prefix before the `*`. For example, `minio-sse-*` only grants access to `create`, `generate`, or `decrypt` keys using the `minio-sse-` prefix. <br><br>KES uses mTLS to authorize connecting clients by comparing the hash of the TLS certificate against the `identities` of each configured policy. Use the `kes identity of` command to compute the identity of the MinIO mTLS certificate and add it to the `policy.<NAME>.identities` array to associate MinIO to the `<NAME>` policy. |
+| `cache`                       | Specify expiration of cached keys in `#h#m#s` format. Unexpired keys may be used in the event the KMS becomes temporarily unavailable. <br><br> Entries may be set for `any` key, `unused` keys, or `offline` keys. <br><br> If `any` is not set, KES uses `5m`; `offline` defaults to `0s` (disabled). Always set `unused` together with `any`: in KES `2025-03-12T09-35-18Z.aursu.1`, when `unused` is not set, the server sets `any` to `30s` and does not evict unused keys. |
+| `log`                         | The level of `error` events on STDERR and `audit` events on STDOUT: `DEBUG`, `INFO`, `WARN`, `ERROR`, `on` (same as `INFO`) or `off`. Both default to `INFO`. |
 | `keystore.gcp.secretmanager.project_id` | The [project ID](https://cloud.google.com/resource-manager/docs/creating-managing-projects#before_you_begin) is a unique, user-assigned ID that can be used by Google APIs. The project ID must be a unique string of 6 to 30 lowercase letters, digits, or hyphens. It must start with a letter, and cannot have a trailing hyphen. |
-| `keystore.gcp.secretmanager.endpoint` | An optional Google Cloup Secret Manager endpoint. If not set, defaults to: `secretmanager.googleapis.com:443`. |
+| `keystore.gcp.secretmanager.endpoint` | An optional Google Cloud Secret Manager endpoint.If not set, defaults to: `secretmanager.googleapis.com:443`. |
 | `keystore.gcp.secretmanager.scopes` | An optional list of [GCP OAuth2 scopes](https://developers.google.com/identity/protocols/oauth2/scopes). If not set, the GCP default scopes are used. |
 | `keystore.gcp.secretmanager.credentials.client_email` | The service account email. For example, `<account>@<project-ID>.iam.gserviceaccount.com`. |
 | `keystore.gcp.secretmanager.credentials.client_id` | The service account client ID. For example, `113491952745362495489` |
