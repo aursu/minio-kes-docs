@@ -1,7 +1,7 @@
 {{ if .Site.Menus.platform }}
 
 	<div class="relative z-[2] text-md font-medium dark:bg-dark-100 border-b xl:mb-10">
-		<nav class="hide-scrollbar mx-auto flex h-12 w-full items-center overflow-x-auto whitespace-nowrap nrm:max-w-container">
+		<nav class="hide-scrollbar mx-auto flex h-12 w-full items-center overflow-x-auto whitespace-nowrap">
 			{{ range .Site.Menus.platform }}
 				<a href="{{ .URL }}" class="group px-4 py-2 inline-flex items-center text-black hover:text-theme-red [&.active]:text-text-theme-red [&.active]:border-4">
 					{{ .Name }}
