@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 556 184" width="556" height="184" role="img">
+<title>A KES client talks to a KES server that is connected to two KMS instances, KMS 1 and KMS 2</title>
+<rect class="g" x="182" y="0" width="366" height="176" rx="16"/>
+<path class="e" d="M126 88 L202 88"/>
+<path class="e" d="M328 88 L368 88"/>
+<path class="e" d="M368 44 L368 132"/>
+<path class="e" d="M368 44 L408 44"/>
+<path class="e" d="M368 132 L408 132"/>
+<rect class="n" x="0" y="64" width="126" height="48" rx="12"/>
+<text class="t" x="63" y="88">KES Client</text>
+<rect class="n k" x="202" y="64" width="126" height="48" rx="12"/>
+<text class="t k" x="265" y="88">KES Server</text>
+<rect class="n s" x="408" y="20" width="120" height="48" rx="12"/>
+<text class="t s" x="468" y="44">KMS 1</text>
+<rect class="n s" x="408" y="108" width="120" height="48" rx="12"/>
+<text class="t s" x="468" y="132">KMS 2</text>
+</svg>

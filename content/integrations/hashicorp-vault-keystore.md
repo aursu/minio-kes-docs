@@ -8,13 +8,7 @@ tableOfContents: true
 
 This tutorial shows how to setup a KES server that uses [Vault's K/V engine](https://developer.hashicorp.com/vault/docs/secrets/kv) as a persistent and secure key store:
 
-```goat
-                 +------------------------------------+
- .----------.    |    .----------.     .---------.    |
-| KES Client +---+---+ KES Server +---+   Vault   |   |
- '----------'    |    '----------'     '---------'    |
-                 +------------------------------------+
-```
+{{< diagram "hashicorp-vault-keystore" >}}
 
 ### Prerequisites
 

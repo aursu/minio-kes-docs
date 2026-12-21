@@ -10,13 +10,7 @@ weight: 50
 Use this page to setup a KES server that uses the filesystem as persistent key store.
 
 
-```goat
-                    +------------------------------------------+
-+------------+      |  +------------+          +------------+  |
-| KES Client +------+--+ KES Server +----------+ Filesystem |  |
-+------------+      |  +------------+          +------------+  |
-                    +------------------------------------------+
-```
+{{< diagram "filesystem-keystore" >}}
 
 {{< admonition title="Testing Only" type="caution" >}}
 A plain filesystem does not provide any protection for the stored keys. 

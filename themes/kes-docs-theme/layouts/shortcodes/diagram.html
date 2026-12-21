@@ -1,0 +1,11 @@
+{{- /*
+  diagram: inline assets/diagrams/NAME.svg in a figure, so the drawing takes
+  the theme's colours and font (the .diagram rules in _components.scss) and
+  follows the light and dark theme. Usage: {{< diagram "NAME" >}}
+*/ -}}
+{{- $name := .Get 0 -}}
+{{- with resources.Get (printf "diagrams/%s.svg" $name) -}}
+<figure class="diagram">{{ .Content | safeHTML }}</figure>
+{{- else -}}
+{{- errorf "diagram %q: no assets/diagrams/%s.svg (%s)" $name $name $.Position -}}
+{{- end -}}

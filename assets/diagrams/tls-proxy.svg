@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 708 104" width="708" height="104" role="img">
+<title>A KES client reaches the KES server through a TLS proxy; the KES server talks to the KMS</title>
+<rect class="g" x="182" y="8" width="342" height="88" rx="16"/>
+<path class="e" d="M126 52 L202 52"/>
+<path class="e" d="M322 52 L378 52"/>
+<path class="e" d="M504 52 L580 52"/>
+<rect class="n" x="0" y="28" width="126" height="48" rx="12"/>
+<text class="t" x="63" y="52">KES Client</text>
+<rect class="n" x="202" y="28" width="120" height="48" rx="12"/>
+<text class="t" x="262" y="52">TLS Proxy</text>
+<rect class="n k" x="378" y="28" width="126" height="48" rx="12"/>
+<text class="t k" x="441" y="52">KES Server</text>
+<rect class="n s" x="580" y="28" width="120" height="48" rx="12"/>
+<text class="t s" x="640" y="52">KMS</text>
+</svg>

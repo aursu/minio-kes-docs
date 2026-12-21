@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -4 526 104" width="526" height="104" role="img">
+<title>MinIO and a KES server run together; the KES server talks to the KMS</title>
+<rect class="g" x="-20" y="8" width="342" height="88" rx="16"/>
+<path class="e" d="M120 52 L176 52"/>
+<path class="e" d="M302 52 L378 52"/>
+<rect class="n" x="0" y="28" width="120" height="48" rx="12"/>
+<text class="t" x="60" y="52">MinIO</text>
+<rect class="n k" x="176" y="28" width="126" height="48" rx="12"/>
+<text class="t k" x="239" y="52">KES Server</text>
+<rect class="n s" x="378" y="28" width="120" height="48" rx="12"/>
+<text class="t s" x="438" y="52">KMS</text>
+</svg>

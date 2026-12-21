@@ -8,13 +8,7 @@ tableOfContents: true
 
 [Entrust KeyControl](https://www.entrust.com/digital-security/key-management/keycontrol) is a proprietary KMS which KES supports using for storing secrets.
 
-```goat
-                +-----------------------------------------+
- .----------.   |   .----------.    .------------------.  |
-| KES Client +--+--+ KES Server +--+ Entrust KeyControl | |
- '----------'   |   '----------'    '------------------'  |
-                +-----------------------------------------+
-```
+{{< diagram "entrust-keycontrol" >}}
 
 ## Prerequisites
 

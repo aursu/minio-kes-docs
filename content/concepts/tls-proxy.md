@@ -8,13 +8,7 @@ tableOfContents: true
 
 This guide explains some Transport Layer Security (TLS) proxy concepts and how to setup and configure a TLS proxy in-front of a KES server.
 
-```goat
-                   +----------------------------------------+
- .----------.      |    .---------.       .----------.      |      .-----.
-| KES Client +-----+---+ TLS Proxy +-----+ KES Server +-----+-----+  KMS  |
- '----------'      |    '---------'       '----------'      |      '-----' 
-                   +----------------------------------------+
-```
+{{< diagram "tls-proxy" >}}
 
 {{< admonition title="Not supported in KES aursu.1" type="warning" >}}
 KES `2025-03-12T09-35-18Z.aursu.1` reads the `tls.proxy` section of the configuration file but does not use it: since upstream release `2023-11-09T17-35-47Z`, the server identifies every request by the certificate of the TLS connection.

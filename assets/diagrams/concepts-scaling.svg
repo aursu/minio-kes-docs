@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 538 86" width="538" height="86" role="img">
+<title>Several KES clients connect to several KES servers, which share one KMS server</title>
+<path class="e" d="M146 54 L202 54"/>
+<path class="h" d="M146 54 L155 49 L155 59 Z"/>
+<path class="h" d="M202 54 L193 49 L193 59 Z"/>
+<path class="e" d="M348 54 L404 54"/>
+<path class="h" d="M348 54 L357 49 L357 59 Z"/>
+<path class="h" d="M404 54 L395 49 L395 59 Z"/>
+<rect class="n b" x="12" y="18" width="134" height="48" rx="12"/>
+<rect class="n b" x="6" y="24" width="134" height="48" rx="12"/>
+<rect class="n" x="0" y="30" width="134" height="48" rx="12"/>
+<text class="t" x="67" y="54">KES Clients</text>
+<rect class="n k b" x="214" y="18" width="134" height="48" rx="12"/>
+<rect class="n k b" x="208" y="24" width="134" height="48" rx="12"/>
+<rect class="n k" x="202" y="30" width="134" height="48" rx="12"/>
+<text class="t k" x="269" y="54">KES Servers</text>
+<rect class="n s" x="404" y="30" width="126" height="48" rx="12"/>
+<text class="t s" x="467" y="54">KMS Server</text>
+</svg>

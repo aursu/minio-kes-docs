@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16.5 -4 533 87" width="533" height="87" role="img">
+<title>A KES client and a KES server connect over mutual TLS; each holds a private key and a certificate</title>
+<path class="e" d="M150 28 L350 28"/>
+<path class="h" d="M150 28 L159 23 L159 33 Z"/>
+<path class="h" d="M350 28 L341 23 L341 33 Z"/>
+<rect class="n" x="0" y="4" width="150" height="48" rx="12"/>
+<text class="t" x="75" y="28">KES Client</text>
+<rect class="n k" x="350" y="4" width="150" height="48" rx="12"/>
+<text class="t k" x="425" y="28">KES Server</text>
+<text class="l" x="250" y="14">mutual TLS</text>
+<text class="l" x="75" y="70">private key + certificate</text>
+<text class="l" x="425" y="70">private key + certificate</text>
+</svg>

@@ -8,13 +8,7 @@ tableOfContents: true
 
 This tutorial shows how to setup a KES server that uses [Fortanix SDKMS](https://fortanix.com/platform/data-security-manager) as a persistent and secure key store:
 
-```goat
-                 +-----------------------------------------+
- .----------.    |    .----------.     .--------------.    |
-| KES Client +<--+-->+ KES Server +<->+ Fortanix SDKMS |   |
- '----------'    |    '----------'     '--------------'    |
-                 +-----------------------------------------+
-```
+{{< diagram "fortanix-sdkms" >}}
 
 ## Fortanix SDKMS
 

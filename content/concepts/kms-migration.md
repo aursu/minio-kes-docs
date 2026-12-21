@@ -7,17 +7,7 @@ tableOfContents: true
 ---
 
 
-```goat
-                 +-----------------------------------------+
-                 |                          .---------.    |
-                 |                     +---+   KMS 1   |   |
- .----------.    |    .----------.     |    '---------'    |
-| KES Client +---+---+ KES Server +----⇅                   |
- '----------'    |    '----------'     |    .---------.    |
-                 |                     +---+   KMS 2   |   |
-                 |                          '---------'    |                  
-                 +-----------------------------------------+
-```
+{{< diagram "kms-migration-topology" >}}
 
 ## Concepts
 
@@ -43,17 +33,7 @@ The KMS instances don't need to be of the same type or provider.
 The `migrate` command **must** have direct access to **both** KMS instances at the same time. 
 For instance, if the source KMS runs at `A` and the target KMS runs at `B`, then run the `migrate` command from `C` which can directly access both `A` and `B`:
 
-```goat
-A .-----------.            B .-----------.
- |    KMS 1    |            |    KMS 2    |  
-  '-----+-----'              '------+----'
-       ↓|                           |↑
-         +----------. .------------+
-                    ↓|↑
-             C .-----+-----.
-              |   migrate   |
-               '-----------'
-```
+{{< diagram "kms-migration-flow" >}}
 
 ## Best Practices
 

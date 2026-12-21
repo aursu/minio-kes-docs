@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 500 84" width="500" height="84" role="img">
+<title>An application talks to a KES server, which talks to a central KMS</title>
+<path class="e" d="M134 52 L190 52"/>
+<path class="h" d="M134 52 L143 47 L143 57 Z"/>
+<path class="h" d="M190 52 L181 47 L181 57 Z"/>
+<path class="e" d="M316 52 L372 52"/>
+<path class="h" d="M316 52 L325 47 L325 57 Z"/>
+<path class="h" d="M372 52 L363 47 L363 57 Z"/>
+<rect class="n" x="0" y="28" width="134" height="48" rx="12"/>
+<text class="t" x="67" y="52">Application</text>
+<rect class="n k" x="190" y="28" width="126" height="48" rx="12"/>
+<text class="t k" x="253" y="52">KES Server</text>
+<rect class="n s" x="372" y="28" width="120" height="48" rx="12"/>
+<text class="t s" x="432" y="52">KMS</text>
+</svg>

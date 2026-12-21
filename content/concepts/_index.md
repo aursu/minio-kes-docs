@@ -20,11 +20,7 @@ The application connects to the KES server via [TLS](https://en.wikipedia.org/wi
 Then, the application uses the KES server API to perform operations like creating a new cryptographic key. 
 The KES server talks to a central key-management system (KMS).
 
-```goat
- .-----------.     .----------.     .-----.
-| Application +<->+ KES Server +<->+  KMS  |
- '-----------'     '----------'     '-----'
-```
+{{< diagram "concepts-overview" >}}
 
 The central KMS contains all of the state information, including the cryptographic keys. 
 For any stateful operation, like creating a cryptographic master key, the KES server reaches out to the KMS. 
@@ -43,14 +39,7 @@ For those appliances that support clustering, scaling means buying more expensiv
 
 In contrast, KES scales horizontally with the application.
 
-```goat
- .----------.
-+  .---------+--.          .----------.         .--------------.
- '+  .-----------+--.<--->+  .---------+-+<--->+   KMS Server   +
-   '+  .-------------+-+   '+ KES Servers |     '--------------'
-     '+   KES Clients   +    '-----------'  
-       '---------------'
-```
+{{< diagram "concepts-scaling" >}}
 
 The KES server decouples the application from the KMS / Key Store and can handle almost all application requests on its own. 
 It only has to talk to the Key Store when creating or deleting a cryptographic key. 
@@ -63,12 +52,7 @@ Therefore, the KES server reduces the load on the KMS / Key Store up to several 
 In general, all KES server operations require authentication and authorization. 
 However, KES uses the same application-independent mechanism for both: mutual TLS authentication (mTLS).
 
-```goat               
- .------------.                 .------------.
-|  KES Client  +<------------->+  KES Server  |
- '------------'       TLS       '------------'
-     (🗝️, 📜)           🔒           (📜, 🔑)
-```                                    
+{{< diagram "concepts-mtls" >}}
 
 The KES client needs a private key / public key pair and a [X.509 certificate](https://en.wikipedia.org/wiki/Public_key_certificate). 
 In the following section, we explicitly distinguish the public key from the certificate to explain how authentication and authorization works.
@@ -147,14 +131,7 @@ In general, policy rules have the following format:
 
 For example:
 
-```goat
-`/v1/key/create/my-key
-   ^   ^   ^         ^
-   |    \   \         \
-   |     \   \         \
-   v      v   v         v
- Version API Operation Argument
-```
+{{< diagram "concepts-api-path" >}}
 
 Each allow/deny rule is either an exact path or a prefix:
 
