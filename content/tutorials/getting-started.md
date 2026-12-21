@@ -15,13 +15,7 @@ A plain filesystem does not protect the stored keys.
 It should only be used for testing purposes.
 {{< /admonition >}}
 
-```goat
-                  +----------------------------------+
- .----------.     |    .----------.     .---------.  |
-| KES Client +----+---+ KES Server +---+ Key Store | |
- '----------'     |    '----------'     '---------'  |
-                  +----------------------------------+
-```
+{{< diagram "getting-started" >}}
 
 ## Quickstart
 

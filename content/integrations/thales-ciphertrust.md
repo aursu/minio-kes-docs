@@ -8,13 +8,7 @@ tableOfContents: true
 
 This tutorial shows how to setup a KES server that uses a [Thales CipherTrust Manager](https://cpl.thalesgroup.com/encryption/ciphertrust-manager) instance (formerly known as Gemalto KeySecure) as a persistent and secure key store.
 
-```goat
-                 +---------------------------------------------+
- .----------.    |    .----------.     .-------------------.   |
-| KES Client +---+---+ KES Server +---+ CipherTrust Manager |  |
- '----------'    |    '----------'     '-------------------'   |
-                 +---------------------------------------------+
-```
+{{< diagram "thales-ciphertrust" >}}
 
 This guide assumes that you have a running CipherTrust Manager instance. 
 It has been tested with CipherTrust Manager `k170v` version `2.0.0` and Gemalto KeySecure `k170v` version `1.9.1` and `1.10.0`. 

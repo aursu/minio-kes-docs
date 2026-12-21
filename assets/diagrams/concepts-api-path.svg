@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4.5 -4 260.5 79" width="260.5" height="79" role="img">
+<title>The API path /v1/key/create/my-key: version v1, API key, operation create, argument my-key</title>
+<path class="e" d="M14 32 L14 37 L34 37 L34 32"/>
+<path class="e" d="M24 37 L24 50"/>
+<path class="e" d="M50 32 L50 37 L82 37 L82 32"/>
+<path class="e" d="M66 37 L66 50"/>
+<path class="e" d="M98 32 L98 37 L166 37 L166 32"/>
+<path class="e" d="M132 37 L132 50"/>
+<path class="e" d="M182 32 L182 37 L250 37 L250 32"/>
+<path class="e" d="M216 37 L216 50"/>
+<text class="m st" x="0" y="16">/v1/key/create/my-key</text>
+<text class="l" x="24" y="62">Version</text>
+<text class="l" x="66" y="62">API</text>
+<text class="l" x="132" y="62">Operation</text>
+<text class="l" x="216" y="62">Argument</text>
+</svg>

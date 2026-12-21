@@ -421,3 +421,98 @@ div.highlight.copy button.copy-btn:focus-visible {
 		transition: none;
 	}
 }
+
+// ----------------------
+// Diagrams (shortcode "diagram": assets/diagrams/*.svg inlined)
+// ----------------------
+// The SVGs carry classes only: n node, k KES (primary), s key store or KMS
+// (tertiary), b a card behind a node (several instances), t node label,
+// l small label, m monospace, st left-aligned text, g group, e edge,
+// h arrowhead.
+.diagram {
+	display: flex;
+	justify-content: center;
+	margin: 2rem 0;
+
+	svg {
+		max-width: 100%;
+		height: auto;
+		overflow: visible;
+		font-family: inherit;
+	}
+
+	.n {
+		fill: var(--md-surface-container-high);
+		stroke: var(--md-outline);
+		stroke-width: 1.5;
+	}
+
+	.n.k {
+		fill: var(--md-primary-container);
+		stroke: var(--md-primary);
+	}
+
+	.n.s {
+		fill: var(--md-tertiary-container);
+	}
+
+	.n.b {
+		opacity: 0.6;
+	}
+
+	text {
+		fill: var(--md-on-surface);
+		text-anchor: middle;
+		dominant-baseline: central;
+	}
+
+	.t {
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.t.k {
+		fill: var(--md-on-primary-container);
+	}
+
+	.t.s {
+		fill: var(--md-on-tertiary-container);
+	}
+
+	.l {
+		font-size: 12px;
+		fill: var(--md-on-surface-variant);
+	}
+
+	.l.b {
+		font-weight: 700;
+		fill: var(--md-on-surface);
+	}
+
+	.st {
+		text-anchor: start;
+	}
+
+	.m {
+		font-family: "Roboto Mono", ui-monospace, monospace;
+		font-size: 20px;
+	}
+
+	.g {
+		fill: none;
+		stroke: var(--md-on-surface-variant);
+		stroke-width: 1.25;
+		stroke-dasharray: 6 4;
+		opacity: 0.7;
+	}
+
+	.e {
+		fill: none;
+		stroke: var(--md-on-surface-variant);
+		stroke-width: 1.5;
+	}
+
+	.h {
+		fill: var(--md-on-surface-variant);
+	}
+}

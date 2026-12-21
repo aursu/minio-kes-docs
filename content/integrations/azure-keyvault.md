@@ -8,13 +8,7 @@ tableOfContents: true
 
 This tutorial explains how to setup a KES Server to use [Azure Key Vault](https://azure.microsoft.com/en-us/products/key-vault/) as the persistent key store:
 
-```goat
-                   +------------------------------------------+
- .----------.      |   .----------.       .---------------.   |
-| KES Client +-----+--+ KES Server +-----+ Azure Key Vault |  |
- '----------'      |   '----------'       '---------------'   |
-                   +------------------------------------------+
-```
+{{< diagram "azure-keyvault" >}}
 
 ## Azure Key Vault
 

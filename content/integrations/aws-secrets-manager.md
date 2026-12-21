@@ -10,17 +10,7 @@ AWS encrypts these secrets with the [AWS Key Management Service](https://aws.ama
 
 This tutorial shows how to setup a KES server that uses AWS Secrets Manager as a persistent key store protected by AWS-KMS:
 
-```goat
-                    +---------------------------------------------+
- .----------.       |   .----------.      .-------------------.   |
-| KES Client +------+--+ KES Server +----+ AWS Secrets-Manager |  |
- '----------'       |   '----------'      '---------+---------'   | 
-                    +-------------------------------+-------------+
-                                                    |
-                                               .----+----.
-                                              |  AWS-KMS  |
-                                               '---------'
-``` 
+{{< diagram "aws-secrets-manager" >}}
 
 ## AWS Secrets Manager
 

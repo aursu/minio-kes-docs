@@ -10,13 +10,7 @@ tableOfContents: true
 
 This tutorial shows how to setup a KES server that uses [Google Cloud Secret Manager](https://cloud.google.com/security/products/secret-manager) as a persistent key store. 
 
-```goat
-                 +------------------------------------------------------+
- .----------.    |    .----------.     .---------------------------.    |
-| KES Client +---+---+ KES Server +---+ Google Cloud Secret Manager |   |
- '----------'    |    '----------'     '---------------------------'    |
-                 +------------------------------------------------------+
-``` 
+{{< diagram "google-cloud-secret-manager" >}}
 
 ## Google Cloud Secret Manager
 

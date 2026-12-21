@@ -9,13 +9,7 @@ weight: 20
 
 This tutorial shows how to setup a KES server and then configure a [MinIO deployment](https://aursu.github.io/minio/index.html) as a KES client for object encryption.
 
-```goat
-+--------------------------------+ 
-|  .---------.     .----------.  |    .-------.
-| |   MinIO   +---+ KES Server +-+---+   KMS   |
-|  '---------'     '----------'  |    '-------'
-+--------------------------------+
-```
+{{< diagram "kes-for-minio" >}}
 
 {{< admonition title="For testing only" type="note" >}}
 This tutorial focuses on a simple KES server setup. 
