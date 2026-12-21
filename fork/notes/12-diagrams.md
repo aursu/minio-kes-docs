@@ -7,8 +7,9 @@ Date: 2026-12-21. Asked by Alexander after the full-width layout (note 11).
 The 17 diagrams on 13 pages were ASCII drawings in ```` ```goat ```` blocks.
 Hugo turns these into SVG as drawn: a monospace font, thin strokes, and a box
 of characters for every node. Since the article takes the free width (note
-11), they also stretched over the whole column: the three boxes of
-`tutorials/kes-for-minio` were over 1,700 px wide on a wide window.
+11), they also stretched over the whole column: on a 1792 px window the three
+boxes of `tutorials/kes-for-minio` were as wide as the article text, about
+1,170 px (note 11's measurement).
 
 ## What
 
