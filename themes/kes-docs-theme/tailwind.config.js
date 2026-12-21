@@ -72,9 +72,6 @@ module.exports = {
 				muted: "var(--text-muted-color)",
 				heading: "var(--headings-color)",
 			},
-			maxWidth: {
-				container: "1300px",
-			},
 			borderColor: {
 				DEFAULT: "var(--md-outline-variant)",
 			},
