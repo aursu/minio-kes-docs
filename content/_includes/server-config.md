@@ -41,31 +41,9 @@ tls:
   # If empty, the system root CAs will be used.
   ca:       ""        
 
-  # The TLS proxy configuration. A TLS proxy, like nginx, sits in
-  # between a KES client and the KES server and usually acts as a
-  # load balancer or common endpoint.
-  #
-  # Not supported in KES 2025-03-12T09-35-18Z.aursu.1: the server reads
-  # this section but does not use it. See the TLS Proxy page.
-  # All connections from the KES client to the TLS proxy as well
-  # the connections from the TLS proxy to the KES server must be
-  # established over TLS.
-  proxy:
-    # The identities of all TLS proxies directly connected to the
-    # KES server.
-    #
-    # Note that a TLS proxy can act as any identity (including root)
-    # since it can forward arbitrary client certificates. Client certificates
-    # aren't secret information and a malicious TLS proxy can fake any
-    # identity it has seen before. Therefore, its critical that all TLS proxy
-    # identities are secure and trusted servers.
-    identities: []
-    # The HTTP header sent by the TLS proxy to forward certain data
-    # about the client to the KES server.
-    header:
-      # The HTTP header containing the URL-escaped and PEM-encoded
-      # certificate of the kes client forwarded by the TLS proxy.
-      cert: X-Tls-Client-Cert
+  # TLS proxies (tls.proxy) are not supported: a config that lists
+  # proxy identities is refused at start. Connect clients to the KES
+  # server directly.
 
 # The API configuration. The APIs exposed by the KES server can
 # be adjusted here. Each API is identified by its API path.
@@ -119,7 +97,7 @@ api:
 # server APIs can be accessed. A rule is an API path of the form:
 #   <API-version>/<API>/<operation>/[<argument>]
 # A rule that ends with '*' matches every path with that prefix.
-# A '*' anywhere else is a literal character and matches nothing.
+# A rule with a '*' anywhere else is refused: the server does not start.
 #
 # Each KES server API has an unique path - for example, /v1/key/create/<key-name>.
 # A client request is allowed if and only if no deny pattern AND at least one
@@ -171,9 +149,7 @@ cache:
     # It determines how often "not frequently" used secret keys
     # must be fetched from the KMS.
     #
-    # Always set it. In KES 2025-03-12T09-35-18Z.aursu.1, if it is
-    # not set, the server sets 'any' to 30s and does not evict
-    # unused keys.
+    # If not set, KES will default to 30 seconds.
     unused: 20s
     # Period after which any cache entries in the offline cache
     # are discarded.
@@ -202,23 +178,24 @@ log:
   # events to STDERR, set it explicitly to: "off".
   error: on
 
-  # The level of audit events logged to STDOUT. Logging audit
-  # events may flood your console since there will be one audit
-  # log event per request-response pair. To log no audit events
-  # to STDOUT, set it explicitly to: "off".
+  # The level of audit events logged to STDOUT. There is one audit
+  # event per key created, imported or deleted. To log no audit
+  # events to STDOUT, set it explicitly to: "off".
   #
   # Each audit event is one line of key=value pairs with the time,
   # the API path, the client IP and identity, the HTTP response
   # status code and the response time, for example:
   # time=2026-12-20T16:23:27.205Z level=INFO msg="secret key 'minio-default-key' created" req.method=POST req.path=/v1/key/create/minio-default-key req.ip=127.0.0.1 req.identity=f4da7bea273124010be8036cbb5fa14759b693ab417c60b5dbf3db7771c4405c res.code=200 res.time=4.979215ms
   #
-  # The /v1/log/audit and /v1/log/error APIs deliver no events in
-  # KES 2025-03-12T09-35-18Z.aursu.1.
+  # The /v1/log/error and /v1/log/audit APIs ('kes log') deliver
+  # the events at these same levels: with "off" they deliver none.
   audit: on
 
-# The keys section lists pre-defined keys. The server reads it but
-# does not create the keys: the section has had no effect since
-# release 2023-10-24T20-26-51Z. Create keys with 'kes key create'.
+# The keys section lists pre-defined keys. The server creates
+# each of them when it starts and when its configuration is
+# reloaded; a key that exists is left as it is. With several KES
+# servers on one key store, create a new key once ('kes key create',
+# or start one server first) before the others list it here.
 keys:
   - name: some-key-name 
   - name: another-key-name

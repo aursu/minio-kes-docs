@@ -378,7 +378,7 @@ The information the response returns includes the following:
 - OS and CPU architecture
 - Current memory consumption
 - Keystore status
-- Keystore latency (in microseconds)
+- Keystore latency (in milliseconds)
 
 You can disable the requirement for a valid certificate when calling this endpoint in the KES [configuration file]({{< relref "tutorials/configuration.md#api-configuration" >}}).
 
@@ -393,15 +393,15 @@ $ curl \
 #### Sample Response
 ```json
 {
-  "version": "2023-10-03T00-48-37Z",
+  "version": "2025-03-12T09-35-18Z.aursu.2",
   "os": "linux",
   "arch": "amd64",
-  "uptime": 724306, // in seconds
-  "num_cpu": 4,
-  "num_cpu_used": 4,
-  "mem_heap_used": 4960704,
-  "mem_stack_used": 1081344,
-  "keystore_latency": 1 // in microseconds
+  "uptime": 3, // in seconds
+  "num_cpu": 16,
+  "num_cpu_used": 16,
+  "mem_heap_used": 4303712,
+  "mem_stack_used": 1212416,
+  "keystore_latency": 1 // in milliseconds
 }
 ```
 
@@ -766,11 +766,6 @@ It returns the identity and policy information for the client identity.
 The self-describe API endpoint does not require any special permissions.
 Any client can query its own identity and policy information.
 
-{{< admonition type="caution" >}}
-In KES `2025-03-12T09-35-18Z.aursu.1`, this endpoint answers `404` with `identity does not exist` for every identity except the admin identity.
-`kes identity info` without an argument uses it and fails the same way.
-{{< /admonition >}}
-
 #### Sample Request
 ```bash {.copy}
 $ curl \
@@ -781,15 +776,34 @@ $ curl \
 ```
 
 #### Sample Response
+For the admin identity:
+
 ```json
 {
-  "identity": "3ecfcdf38fcbe141ae26a1030f81e96b753365a46760ae6b578698a97c59fd22",
+  "identity": "c9d0de85483ca4e6ed0f15e6441d6e88f75902eee5c8558e2eff075e1bf647f6",
   "admin": true,
-  "created_at": "2022-03-28T13:02:32.837365Z"
+  "created_at": "2026-12-23T17:00:14.377587045Z"
 }
 ```
 
-For an identity with a policy, the response has no `admin` and has `created_by` and `policy` (the policy as [Read Policy](#read-policy) returns it).
+For an identity with a policy, `policy` is the name of the policy, and `allow` and `deny` are its rules:
+
+```json
+{
+  "identity": "c8d3be38bca5ce786eb01c86048e9f63115527f7074e25154db43d5218891e1b",
+  "created_at": "2026-12-23T17:00:14.377587045Z",
+  "created_by": "c9d0de85483ca4e6ed0f15e6441d6e88f75902eee5c8558e2eff075e1bf647f6",
+  "policy": "my-app",
+  "allow": {
+    "/v1/key/create/my-app*": {},
+    "/v1/key/decrypt/my-app*": {},
+    "/v1/key/generate/my-app*": {}
+  },
+  "deny": {
+    "/v1/key/generate/my-app-internal*": {}
+  }
+}
+```
 
 ### List Identity
 
@@ -828,10 +842,9 @@ $ curl \
 | `GET`    | `/v1/log/audit`              | `application/x-ndjson` |
 
 Connect to the KES server audit log such that all new audit events stream to the client.
-
-{{< admonition type="caution" >}}
-In KES `2025-03-12T09-35-18Z.aursu.1`, the stream delivers no events: the server writes them to its own output only (see [Logging]({{< relref "logging.md" >}})).
-{{< /admonition >}}
+The server writes an audit event for each key created, imported or deleted, at the level set in `log.audit`; with `off`, the stream stays empty.
+`response.time` is the response time in nanoseconds.
+A client that falls 1024 events behind, or whose connection does not take an event within 10 seconds, is disconnected (see [Logging]({{< relref "logging.md" >}})).
 
 #### Sample Request
 ```bash {.copy}
@@ -844,9 +857,8 @@ $ curl \
 
 #### Sample Response
 ```json
-{"time":"2020-02-06T16:51:55Z","request":{"path":"/v1/log/audit/trace","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":1200}}
-{"time":"2020-02-06T16:52:18Z","request":{"path":"/v1/policy/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":2800}}
-{"time":"2020-02-06T16:52:25Z","request":{"path":"/v1/identity/list/*","identity":"dd46485bedc9ad2909d2e8f9017216eec4413bc5c64b236d992f7ec19c843c5f"},"response":{"code":200, "time":1640}}
+{"time":"2026-12-23T17:00:17.392284288Z","request":{"ip":"127.0.0.1","path":"/v1/key/create/my-app-key","identity":"c8d3be38bca5ce786eb01c86048e9f63115527f7074e25154db43d5218891e1b"},"response":{"code":200,"time":2271591}}
+{"time":"2026-12-23T17:00:17.398614583Z","request":{"ip":"127.0.0.1","path":"/v1/key/delete/my-app-key","identity":"c9d0de85483ca4e6ed0f15e6441d6e88f75902eee5c8558e2eff075e1bf647f6"},"response":{"code":200,"time":43703}}
 ```
 
 ### Error Log
@@ -857,10 +869,9 @@ $ curl \
 
 
 Connect to the KES server error log such that all new error events stream to the client.
-
-{{< admonition type="caution" >}}
-In KES `2025-03-12T09-35-18Z.aursu.1`, the stream delivers no events: the server writes them to its own output only (see [Logging]({{< relref "logging.md" >}})).
-{{< /admonition >}}
+The stream delivers the events at the level set in `log.error`; with `off`, it stays empty.
+Each event is the line the server writes to `STDERR`.
+A client that falls 1024 events behind, or whose connection does not take an event within 10 seconds, is disconnected (see [Logging]({{< relref "logging.md" >}})).
 
 #### Sample Request
 ```bash {.copy}
@@ -873,8 +884,6 @@ $ curl \
 
 #### Sample Response
 ```json
-{"message":"2020/03/24 14:46:10 aws: secret was not encrypted with '4f9147d9-a676-47cd-ad3f-3485abf9123d'"}
-{"message":"2020/03/24 14:46:17 aws: the CMK 'ff8e2c25-b259-4f74-a001-c7b62d17e0a4' does not exist"}
-{"message":"2020/03/24 14:46:25 aws: the CMK '8fc17745-9647-4797-b170-afd8b52ed7c0' cannot be used for decryption"}
+{"message":"time=2026-12-23T17:00:17.407Z level=ERROR msg=\"open /tmp/keys/my-key: not a directory\" req.method=POST req.path=/v1/key/create/my-key req.ip=127.0.0.1 req.identity=c9d0de85483ca4e6ed0f15e6441d6e88f75902eee5c8558e2eff075e1bf647f6"}
 ```
 </details>

@@ -12,7 +12,7 @@ The `kes server` command starts a MinIO Key Encryption Server (KES) server.
 The `kes server` handles requests for creating and retrieving cryptography keys from a supported Key Management System (KMS). 
 KES is a required component for enabling Server-Side Object Encryption in MinIO deployments.
 
-Defaults to using `0.0.0.0:7373` unless specified in the [config]({{< relref "/tutorials/configuration#config-file" >}}) file or the `--addr` parameter.
+Defaults to using `0.0.0.0:7373`, or `127.0.0.1:7373` with `--dev`, unless specified in the [config]({{< relref "/tutorials/configuration#config-file" >}}) file or the `--addr` parameter.
 
 ## Syntax
 
@@ -29,7 +29,8 @@ kes server              \
 
 The IP address and port to use for the server.
 
-If not specified, the default value is `0.0.0.0:7373`.
+If not specified, the default value is `0.0.0.0:7373`, or `127.0.0.1:7373` with `--dev`.
+To reach a development server from other hosts, for example in a container with a published port, set `--addr 0.0.0.0:7373`.
 
 ### `--config`
 
@@ -56,19 +57,18 @@ The output of the flag includes the API key to use on the KES client during test
 Output resembles the following:
 
 ```shell
-Version                           2025-03-12T09-35-18Z.aursu.1 commit=2f6fbc6f5e92ace6cd003c553f2a8ba5a7b144f4
+Version                           2025-03-12T09-35-18Z.aursu.2 commit=92218e372516a2f9623790649001f06ab7b2d383
 Runtime                           go1.27.5 linux/amd64    compiler=gc
 License                           AGPLv3                  https://www.gnu.org/licenses/agpl-3.0.html
 Copyright                         MinIO, Inc.  2015-2026  https://min.io
 
 KMS                               In Memory
 API                               · https://127.0.0.1:7373
-            · https://172.17.0.3:7373
 
-Docs                              https://min.io/docs/kes
+Docs                              https://aursu.github.io/minio/kes/
 
-API Key                           kes:v1:ADsGCjJoWziQ82wPUG6oHbqhhlbkajaRGP+3+JSfx5Wq
-Admin                             7bbffa635fc160ef8048a344a53aab54e472e5c654c6339a9cec9223301808c7
+API Key                           kes:v1:AIlvLWczkLsTfZ2iR8I5jvOjqcuAEez7/HQP3If1vy91
+Admin                             bc6c1a57227b633211783fdaa1b3615d28a55fc69e97d7fc03a3e49d9eb54a94
 Logs                              error=stderr level=INFO
             audit=stdout level=INFO
 

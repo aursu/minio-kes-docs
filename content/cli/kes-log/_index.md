@@ -9,7 +9,8 @@ tableOfContents: true
 ## Overview
 
 Outputs either audit logs or error logs.
-The output logs the time, status, identity, IP, endpoint, and latency of each request.
+The audit output shows the time, status, identity, IP, endpoint, and latency of each key created, imported or deleted.
+The server sends the events at the levels set in `log.audit` and `log.error` of its [configuration]({{< relref "/tutorials/configuration#logging-configuration" >}}); with `off`, nothing is shown.
 
 Logs continue to output until you stop the process.
 
@@ -17,8 +18,9 @@ The output resembles the following:
 
 ```sh
 Time        Status    Identity                IP                 API                               Latency
-14:07:15    404       3ecfcdf38fcbe141ae26    8.8.8.8            /v1/key/decrypt/my-first-key      142µs
-14:07:38    200       3ecfcdf38fcbe141ae26    8.7.8.7            /v1/key/decrypt/minio-sse-key     299µs
+17:02:48    200       5135853a5bbb4b6460e8    127.0.0.1          /v1/key/create/my-key             1.9ms
+17:02:48    200       5135853a5bbb4b6460e8    127.0.0.1          /v1/key/create/my-key-2           2.3ms
+17:02:48    200       5135853a5bbb4b6460e8    127.0.0.1          /v1/key/delete/my-key-2           46µs
 ```
 
 ## Syntax
