@@ -123,8 +123,8 @@ tls:
   key:  server.key
 ```
 
-Optionally, also configure a TLS proxy in this section. 
-See the separate [TLS Proxy page]({{< relref "concepts/tls-proxy" >}}) for more information.
+TLS proxies (`tls.proxy`) are not supported: a configuration that lists `tls.proxy.identities` does not start.
+See the [TLS Proxy page]({{< relref "concepts/tls-proxy" >}}).
 
 #### API Configuration
 
@@ -188,10 +188,7 @@ For example, `any: 5m0s` means that a key stays in the cache for at most 5 minut
 `unused: 20s` means that the KES server removes any key from the cache that has not been used within last 20 seconds.
 `offline` sets how long cached keys stay usable while the key store is unreachable; `0s` disables this offline cache.
 
-{{< admonition type="caution" >}}
-Always set `unused` together with `any`.
-In KES `2025-03-12T09-35-18Z.aursu.1`, when `unused` is not set, the server sets `any` to `30s`, whatever value you gave it, and does not evict unused keys.
-{{< /admonition >}}
+If `any` is not set, the server uses `5m`; if `unused` is not set, `30s`.
 
 The choice of cache expiry values is a trade-off between security and performance. 
 By setting a value of `any: 1m0s`, the KES server has to communicate to the external KMS 5x more often compared to `any: 5m0s`.
@@ -215,7 +212,7 @@ By default, the server writes error events to `STDERR` and audit events to `STDO
 Usually, error events indicate that some configuration or operational error occurred. 
 For example, the KES Server logs an error event when fetching a key from the KMS fails for an unexpected reason.
 
-The KES Server produce an audit event whenever it accepts a client request.
+The KES server produces an audit event for each key created, imported or deleted.
 The audit event describes the request-response pair and contains information about who issued the request.
 
 ```yaml {.copy}
@@ -228,9 +225,7 @@ Each value is a log level: `DEBUG`, `INFO`, `WARN` or `ERROR`.
 `on` is the same as `INFO`, and `off` disables the log.
 An empty value means `INFO`.
 
-The `log` section **only** controls event logging to `STDOUT` and `STDERR`.
-The KES server also provides the [`/v1/log/audit`]({{< relref "/concepts/server-api#audit-log" >}}) and [`/v1/log/error`]({{< relref "/concepts/server-api#error-log" >}}) API endpoints.
-In KES `2025-03-12T09-35-18Z.aursu.1` these streams deliver no events; read the logs from `STDOUT` and `STDERR`.
+The same levels apply to the [`/v1/log/audit`]({{< relref "/concepts/server-api#audit-log" >}}) and [`/v1/log/error`]({{< relref "/concepts/server-api#error-log" >}}) API endpoints, which `kes log` reads: with `off`, they deliver no events.
 See [Logging]({{< relref "/concepts/logging" >}}).
 
 #### Policy Configuration
@@ -323,8 +318,9 @@ For example, in the updated policy example above, the deny rule `/v1/key/decrypt
 
 {{< admonition type="warning" >}}
 A `*` matches only at the end of a rule.
-Anywhere else it is a literal character, so a rule such as `/v1/key/*/my-key` or `/v1/key/*/*` matches no request.
-As an allow rule it grants nothing; as a deny rule it denies nothing.
+A rule with a `*` anywhere else, such as `/v1/key/*/my-key` or `/v1/key/*/*`, is refused: the server does not start, and a reload keeps the running configuration.
+The error names the policy and the rule, for example:
+`kesconf: policy 'my-app': rule '/v1/key/*/my-key-internal*': '*' is allowed only as the last character, where it matches any path that starts with the rule`.
 To deny an operation on a key, write one rule per operation, as in the example above.
 {{< /admonition >}}
 
@@ -367,10 +363,13 @@ If a referenced variable is not set, the server does not start and reports, for 
 
 #### Key Configuration
 
-{{< admonition type="warning" >}}
-The KES server reads the `keys` section but does not create the listed keys.
-The section has had no effect since release `2023-10-24T20-26-51Z`, and it has none in `2025-03-12T09-35-18Z.aursu.1`.
-Create keys with [`kes key create`]({{< relref "/cli/kes-key/create" >}}), or let the application create them: MinIO creates its default key `MINIO_KMS_KES_KEY_NAME` at startup.
+The KES server creates each key listed in the `keys` section when it starts and when its configuration is reloaded.
+A key that exists is left as it is.
+If the key store cannot be reached, the server does not start.
+
+{{< admonition type="caution" >}}
+With several KES servers on one key store, each server creates a missing key with its own random value, and on some key stores, such as Vault, the last write wins.
+Create a new key once, with [`kes key create`]({{< relref "/cli/kes-key/create" >}}) or by starting one server first, before the other servers start with it in `keys`.
 {{< /admonition >}}
 
 The section has the following form:

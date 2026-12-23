@@ -72,7 +72,7 @@ kes update
 Download a specific binary version and replace the current one:
 
 ```sh {.copy}
-kes update 2025-03-12T09-35-18Z.aursu.1
+kes update 2025-03-12T09-35-18Z.aursu.2
 ```
 
 Download an older binary version and replace the current one:

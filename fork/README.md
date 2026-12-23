@@ -42,3 +42,6 @@ its Pages workflow builds this repository into `/minio/kes/`.
 | 08 | [the concept pages against kes aursu.1](notes/08-concepts-against-aursu1.md) |
 | 09 | [the tutorials and the sample config against kes aursu.1](notes/09-tutorials-against-aursu1.md) |
 | 10 | [the integration pages against kes aursu.1](notes/10-integrations-against-aursu1.md) |
+| 11 | [the page spans the window](notes/11-full-width-layout.md) |
+| 12 | [diagrams as SVG in the theme's style](notes/12-diagrams.md) |
+| 13 | [the pages brought to kes aursu.2](notes/13-pages-against-aursu2.md) |

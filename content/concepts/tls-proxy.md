@@ -10,10 +10,13 @@ This guide explains some Transport Layer Security (TLS) proxy concepts and how t
 
 {{< diagram "tls-proxy" >}}
 
-{{< admonition title="Not supported in KES aursu.1" type="warning" >}}
-KES `2025-03-12T09-35-18Z.aursu.1` reads the `tls.proxy` section of the configuration file but does not use it: since upstream release `2023-11-09T17-35-47Z`, the server identifies every request by the certificate of the TLS connection.
-Behind a TLS proxy, every request comes with the proxy's identity, and the forwarded client certificate is ignored.
-Requests through the proxy fail with `not authorized: insufficient permissions` unless the proxy's own identity is allowed to make them.
+{{< admonition title="Not supported" type="warning" >}}
+The KES server identifies every request by the certificate of the TLS connection; upstream stopped using the `tls.proxy` section in 2023.
+From KES `2025-03-12T09-35-18Z.aursu.2`, a configuration that lists `tls.proxy.identities` does not start:
+`kesconf: tls.proxy is not supported: connect clients to the KES server directly and remove tls.proxy.identities`.
+A `tls.proxy.header` without identities is accepted and does nothing.
+Connect KES clients to the KES server directly.
+The rest of this page describes the TLS proxy design of earlier upstream releases.
 {{< /admonition >}}
 
 ## TLS Proxy Basics

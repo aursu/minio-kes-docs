@@ -20,7 +20,7 @@ Each event is one line of `key=value` pairs, as in the audit log below.
 ## Audit Logs
 
 The KES server also produces an audit log stream. 
-The audit log contains one log entry for each server API operation.
+The audit log contains one entry for each key created, imported or deleted.
 
 ```
 time=2026-12-20T11:31:13.563Z level=INFO msg="secret key 'a1' created" req.method=PUT req.path=/v1/key/create/a1 req.ip=127.0.0.1 req.identity=d0952abb79d97efaf0a00cef791b4a803a875689f4db8959cf97c4952fcab1ee res.code=200 res.time=201.62µs
@@ -48,10 +48,9 @@ The KES CLI can subscribe to the server log API and pretty-print the log events:
 KES exposes error and audit logs as part of its [API]({{< relref "server-api.md#log-api" >}}).
 KES clients can connect to the error or audit log stream and obtain new log events remotely via the `kes log` command.
 
-{{< admonition type="caution" >}}
-In KES `2025-03-12T09-35-18Z.aursu.1`, the log streams of the API, and so `kes log`, deliver no events.
-Read the logs from the server's `STDOUT` and `STDERR`, for example with `journalctl -u kes`.
-{{< /admonition >}}
+The streams deliver the events at the levels set in `log.error` and `log.audit`; with `off`, a stream stays empty.
+Each client gets its events through its own queue: a client that falls 1024 events behind, or whose connection does not take an event within 10 seconds, is disconnected and can reconnect.
+A subscriber never slows down the requests that log.
 
 
 ## References
